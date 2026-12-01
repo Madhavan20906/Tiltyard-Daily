@@ -1,0 +1,48 @@
+# Tiltyard — Devpost Submission Text
+
+## Title
+Tiltyard — tilt the board, everything rolls.
+
+## Short description
+A daily tilt-maze for Reddit. Swipe to tilt a handmade wooden labyrinth and every marble on the board rolls at once. Sink each marble into its matching hole in as few tilts as possible — but moving one marble always moves the others, and black pits are waiting.
+
+## Full description
+
+**What is Tiltyard?**
+
+Tiltyard is a daily tilt-maze puzzle built as a Devvit Web Interactive Post. Each day the community gets one hand-calibrated wooden labyrinth board. You swipe (or press arrow keys) to tilt the board in one of four directions — every marble rolls simultaneously until it hits a wall, the edge, or another marble. Each coloured marble must drop into a hole of its own colour. The puzzle is figuring out the order of tilts that herds all the marbles home at once.
+
+**Daily content:**  
+A new board posts every day at 00:00 UTC, generated fresh by a custom deterministic board generator and verified by a BFS solver that guarantees fairness and finds the true optimal par. Difficulty ramps Monday (Gentle, par 4–5) → Sunday (Gauntlet, par 9–13), so every day of the week feels different — just like the NYT crossword. Tiltyard #1 is Monday, November 30, 2026.
+
+**Community features:**  
+- **The Workshop**: Any player can build their own board in an in-app editor — but you must beat your own board first to publish. The server verifies the solution, computes the true optimal par with the solver, and publishes the board as a Reddit post from your account. Meritocracy: you can't publish a board you haven't solved.
+- **Community Pick**: Every day at rollover, the most-liked new community board is featured on the next daily post as a bonus round, credited to its architect, who receives "Architect" flair. Reddit upvotes + in-app likes curate them.
+- **Marble Jar**: Every solve today drops a marble into a shared jar shown live on the post in the feed. It fills in real time (via Devvit Realtime) as people solve — collective joy visible without even opening the game.
+- **Leaderboard & Histogram**: See how you rank against all solvers, the distribution of tilt counts across the community, and "first to sink today: u/name."
+- **Spoiler-free share**: One tap posts a comment with stars, tilts vs par, streak, and marble emojis — never the solution path.
+- **Streak flair**: Your Tiltyard daily streak appears as subreddit flair. Mods can disable via settings.
+- **Archive**: Every past daily remains its own post, playable forever.
+
+**Visual craft:**  
+The board looks like a crafted wooden object — walnut frame, maple playfield with grain, raised wood-block walls, glossy enamel marbles with colour-blind glyphs, recessed holes with coloured brass rims, all on deep billiard-green felt. The board physically tilts in 3D with each swipe while marbles roll. Synthesized wooden clacks and a satisfying "plop". A 20-second playable tutorial gets new players into the game immediately. Full keyboard support and colour-blind accessibility (shape glyphs on every marble and hole).
+
+**How it uses Devvit:**  
+- **Interactive Posts**: Splash (inline feed, fast) and Game (expanded, full app) entrypoints
+- **Redis**: Full game state, leaderboards, streaks, community boards, rate limits
+- **Scheduler**: Daily board generation at midnight UTC + hourly safety re-run
+- **Realtime**: Live marble jar count with drop animation
+- **User-run posts**: Workshop board publishing and spoiler-free result comments via `runAs:'USER'`
+- **Flair**: Streak flair + Architect flair via `reddit.setUserFlair`
+- **Settings**: Mod controls for streak flair, stickying, and workshop access
+- **Menu actions**: Mod tools for posting daily boards and managing community picks
+- **Server-side verification**: Every submitted solution verified via `replay()` — the client tilt count is never trusted
+
+**Links:**  
+- App listing: `developers.reddit.com/apps/tiltyard` (after upload)
+- Demo subreddit: `reddit.com/r/tiltyard_dev` (public, <200 members)
+- Demo post: [pinned post on r/tiltyard_dev]
+- GitHub: [link to public repo]
+- Demo video: [YouTube link, <60 seconds]
+
+**New project:** Created during the submission period (November–December 2026).
