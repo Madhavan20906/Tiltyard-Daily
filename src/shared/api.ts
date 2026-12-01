@@ -1,0 +1,164 @@
+// Shared API types between client and server
+
+export type PostKind = 'daily' | 'board' | 'hub';
+
+export type PuzzleView = {
+  key: string; // 'd{n}' or 'b{id}'
+  kind: PostKind;
+  code: string;
+  par: number;
+  title: string;
+  subtitle: string;
+  day?: number;
+  difficulty?: string;
+  pips?: number;
+  live?: boolean;
+  author?: string;
+  likes?: number;
+  liked?: boolean;
+};
+
+export type UserStats = {
+  solved: number;
+  threeStars: number;
+  streak: number;
+  maxStreak: number;
+  boardsBuilt: number;
+  architect: boolean;
+  lastDay: number;
+};
+
+export type ResultData = {
+  tilts: number;
+  timeMs: number;
+  stars: 1 | 2 | 3;
+  undos: number;
+  hints: number;
+  shared: boolean;
+  rank?: number;
+};
+
+export type CommunityStats = {
+  solvers: number;
+  parHitters: number;
+  marbles: number;
+  first?: string;
+};
+
+export type PickInfo = {
+  boardId: string;
+  title: string;
+  author: string;
+  par: number;
+  postId?: string;
+  code?: string;
+};
+
+export type InitResponse = {
+  status: 'ok';
+  postKind: PostKind;
+  username: string | null;
+  today: number;
+  msUntilNext: number;
+  todayPostId?: string;
+  puzzle?: PuzzleView;
+  stats?: UserStats;
+  result?: ResultData;
+  community?: CommunityStats;
+  pick?: PickInfo;
+  seenTutorial: boolean;
+};
+
+export type CompleteRequest = {
+  key: string;
+  moves: string;
+  timeMs: number;
+  undos: number;
+  hints: number;
+};
+
+export type CompleteResponse = {
+  status: 'ok';
+  tilts: number;
+  stars: 1 | 2 | 3;
+  newBest: boolean;
+  rank: number;
+  community: CommunityStats;
+  histogram: Record<string, number>;
+};
+
+export type LeaderboardRow = {
+  rank: number;
+  username: string;
+  avatar?: string;
+  tilts: number;
+  timeMs: number;
+};
+
+export type LeaderboardResponse = {
+  status: 'ok';
+  rows: LeaderboardRow[];
+  me?: LeaderboardRow;
+};
+
+export type PublishRequest = {
+  code: string;
+  title: string;
+  solution: string;
+};
+
+export type PublishResponse = {
+  status: 'ok';
+  boardId: string;
+  postId: string;
+  par: number;
+  solverPar?: number;
+  message?: string;
+};
+
+export type DaySummary = {
+  day: number;
+  label: string;
+  code: string;
+  par: number;
+  solvers: number;
+  postId: string;
+  yourStars?: 1 | 2 | 3;
+};
+
+export type BoardSummary = {
+  id: string;
+  title: string;
+  author: string;
+  par: number;
+  likes: number;
+  code: string;
+  postId?: string;
+  liked?: boolean;
+};
+
+export type HubResponse = {
+  status: 'ok';
+  days: DaySummary[];
+  topBoards: BoardSummary[];
+  newBoards: BoardSummary[];
+};
+
+export type ErrorResponse = {
+  status: 'error';
+  message: string;
+};
+
+// Realtime message shape
+export type RealtimeMsg = {
+  u: string;
+  tilts: number;
+  stars: number;
+  solvers: number;
+};
+
+export type TiltyardPostData = {
+  kind: PostKind;
+  day?: number;
+  boardId?: string;
+};
