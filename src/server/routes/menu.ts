@@ -1,0 +1,83 @@
+import { Hono } from 'hono';
+import { context, redis, reddit } from '@devvit/web/server';
+import { dayNumberFor } from '../../shared/daily.ts';
+import { ensureDaily } from '../core/days.ts';
+import { K } from '../core/store.ts';
+
+const router = new Hono();
+
+router.post('/post-daily', async (c) => {
+  try {
+    const n = dayNumberFor(Date.now());
+    const day = await ensureDaily(n);
+    if (!day?.postId) return c.json({ showToast: 'Failed to create daily post' });
+    return c.json({ navigateTo: `https://www.reddit.com/${day.postId}` });
+  } catch (err) {
+    console.error('[tiltyard] menu/post-daily error', err);
+    return c.json({ showToast: 'Error posting daily board' });
+  }
+});
+
+router.post('/post-hub', async (c) => {
+  try {
+    const existing = await redis.get(K.hubPostId);
+    if (existing) {
+      return c.json({ navigateTo: `https://www.reddit.com/${existing}` });
+    }
+    const post = await reddit.submitCustomPost({
+      subredditName: context.subredditName,
+      title: 'Tiltyard — the Yard: archive, Workshop & community boards',
+      postData: { kind: 'hub' },
+      textFallback: { text: 'Tiltyard hub — browse the archive, build a board in the Workshop, and discover community creations.' },
+      styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
+    });
+    await redis.set(K.hubPostId, post.id);
+    await redis.set(K.post(post.id), JSON.stringify({ kind: 'hub' }));
+    return c.json({ navigateTo: `https://www.reddit.com/${post.id}` });
+  } catch (err) {
+    console.error('[tiltyard] menu/post-hub error', err);
+    return c.json({ showToast: 'Error creating hub post' });
+  }
+});
+
+router.post('/open-workshop', async (c) => {
+  try {
+    const hubPostId = await redis.get(K.hubPostId);
+    if (hubPostId) {
+      return c.json({ navigateTo: `https://www.reddit.com/${hubPostId}` });
+    }
+    const post = await reddit.submitCustomPost({
+      subredditName: context.subredditName,
+      title: 'Tiltyard — the Yard: archive, Workshop & community boards',
+      postData: { kind: 'hub' },
+      textFallback: { text: 'Tiltyard hub — browse the archive, build a board in the Workshop.' },
+      styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
+    });
+    await redis.set(K.hubPostId, post.id);
+    await redis.set(K.post(post.id), JSON.stringify({ kind: 'hub' }));
+    return c.json({ navigateTo: `https://www.reddit.com/${post.id}` });
+  } catch (err) {
+    console.error('[tiltyard] menu/open-workshop error', err);
+    return c.json({ showToast: 'Error opening Workshop' });
+  }
+});
+
+router.post('/unfeature', async (c) => {
+  try {
+    const { postId } = context;
+    if (!postId) return c.json({ showToast: 'No post context' });
+    const stored = await redis.get(K.post(postId));
+    if (!stored) return c.json({ showToast: 'Not a Tiltyard board post' });
+    const data = JSON.parse(stored) as { kind: string; boardId?: string };
+    if (data.kind !== 'board' || !data.boardId) {
+      return c.json({ showToast: 'Not a community board post' });
+    }
+    await redis.zAdd(K.boardsFeatured, { member: data.boardId, score: -1 });
+    return c.json({ showToast: 'Removed from Community Pick' });
+  } catch (err) {
+    console.error('[tiltyard] menu/unfeature error', err);
+    return c.json({ showToast: 'Error removing board' });
+  }
+});
+
+export default router;

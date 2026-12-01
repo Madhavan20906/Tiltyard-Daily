@@ -1,0 +1,550 @@
+import { Hono } from 'hono';
+import { context, redis, reddit, settings, realtime } from '@devvit/web/server';
+import { replay, decodePuzzle, validatePuzzle } from '../../shared/engine.ts';
+import { hintFrom } from '../../shared/solver.ts';
+import { dayNumberFor, msUntilNextDay, starsFor, WEEKDAY_NAMES, DIFFICULTY_PIPS, dateForDay } from '../../shared/daily.ts';
+import type {
+  InitResponse, CompleteRequest, CompleteResponse, LeaderboardResponse, LeaderboardRow,
+  PublishRequest, PublishResponse, ErrorResponse, TiltyardPostData, PuzzleView,
+  UserStats, ResultData, CommunityStats,
+} from '../../shared/api.ts';
+import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore } from '../core/store.ts';
+import { ensureDaily } from '../core/days.ts';
+import { publishBoard, likeBoard, getHubData } from '../core/boards.ts';
+import { setStreakFlair } from '../core/flair.ts';
+
+// suppress unused import warning — hintFrom used by future /hint endpoint
+void (hintFrom as unknown);
+
+const router = new Hono();
+
+const MARBLE_EMOJI = ['🟠', '🔵', '🟡', '🟣'];
+const STAR_EMOJI = ['⭐', '⭐⭐', '⭐⭐⭐'];
+
+// --- GET /api/init ---
+router.get('/init', async (c) => {
+  try {
+    const { username, postId, postData, snoovatar } = context;
+    const today = dayNumberFor(Date.now());
+
+    let kind: TiltyardPostData['kind'] = 'hub';
+    let dayN: number | undefined;
+    let boardId: string | undefined;
+
+    const pd = postData as TiltyardPostData | undefined;
+    if (pd?.kind) {
+      kind = pd.kind;
+      dayN = pd.day;
+      boardId = pd.boardId;
+    } else if (postId) {
+      try {
+        const stored = await redis.get(K.post(postId));
+        if (stored) {
+          const parsed = JSON.parse(stored) as TiltyardPostData;
+          kind = parsed.kind;
+          dayN = parsed.day;
+          boardId = parsed.boardId;
+        }
+      } catch { /* fallback hub */ }
+    }
+
+    if (username && snoovatar) {
+      await redis.set(K.avatar(username), snoovatar);
+      await redis.expire(K.avatar(username), 30 * 86400);
+    }
+
+    let puzzle: PuzzleView | undefined;
+    let todayPostId: string | undefined;
+
+    if (kind === 'daily') {
+      const n = dayN ?? today;
+      let dayRaw: Record<string, string> | null = await redis.hGetAll(K.day(n));
+      if (!dayRaw?.['code']) {
+        const created = await ensureDaily(n);
+        dayRaw = created ? await redis.hGetAll(K.day(n)) : null;
+      }
+      if (dayRaw?.['code']) {
+        const d = dateForDay(n);
+        const utcDay = d.getUTCDay();
+        const weekdayIdx = utcDay === 0 ? 6 : utcDay - 1;
+        const weekday = WEEKDAY_NAMES[weekdayIdx]!;
+        const label = dayRaw['label'] ?? '';
+        puzzle = {
+          key: `d${n}`,
+          kind: 'daily',
+          code: dayRaw['code'],
+          par: parseInt(dayRaw['par'] ?? '0', 10),
+          title: `Tiltyard #${n}`,
+          subtitle: `${weekday} · ${d.toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`,
+          day: n,
+          difficulty: label,
+          pips: DIFFICULTY_PIPS[label] ?? 1,
+          live: n === today,
+        };
+        todayPostId = dayRaw['postId'];
+      }
+    } else if (kind === 'board' && boardId) {
+      const raw = await redis.hGetAll(K.board(boardId));
+      if (raw?.['code']) {
+        const likeScore = await redis.zScore(K.boardsLikes, boardId);
+        let liked = false;
+        if (username) liked = !!(await redis.hGet(K.likes(boardId), username));
+        puzzle = {
+          key: `b${boardId}`,
+          kind: 'board',
+          code: raw['code'],
+          par: parseInt(raw['par'] ?? '0', 10),
+          title: raw['title'] ?? 'Community Board',
+          subtitle: `by u/${raw['author'] ?? ''}`,
+          ...(raw['author'] !== undefined ? { author: raw['author'] } : {}),
+          likes: likeScore ?? 0,
+          ...(liked ? { liked } : {}),
+        };
+      }
+    }
+
+    let stats: UserStats | undefined;
+    let result: ResultData | undefined;
+    let seenTutorial = false;
+
+    if (username) {
+      const userRaw = await redis.hGetAll(K.user(username));
+      if (userRaw) {
+        stats = parseUserStats(userRaw);
+        seenTutorial = userRaw['tutorial'] === '1';
+      }
+      if (puzzle) {
+        const resRaw = await redis.hGet(K.res(puzzle.key), username);
+        if (resRaw) {
+          const r = JSON.parse(resRaw) as ResultData;
+          const rank = await redis.zRank(K.lb(puzzle.key), username);
+          result = { ...r, rank: (rank ?? 0) + 1 };
+        }
+      }
+    }
+
+    let community: CommunityStats | undefined;
+    if (puzzle) {
+      const metaRaw = await redis.hGetAll(K.meta(puzzle.key));
+      community = parseCommunityStats(metaRaw ?? {});
+    }
+
+    if (!todayPostId) {
+      todayPostId = (await redis.hGet(K.day(today), 'postId')) ?? undefined;
+    }
+
+    let pick: InitResponse['pick'];
+    if (kind === 'daily' && dayN !== undefined) {
+      const dayRaw = await redis.hGetAll(K.day(dayN));
+      if (dayRaw?.['pickBoardId']) {
+        const pickPostId = dayRaw['pickPostId'];
+        const pickCode = dayRaw['pickBoardId']
+          ? (await redis.hGet(K.board(dayRaw['pickBoardId']), 'code')) ?? undefined
+          : undefined;
+        pick = {
+          boardId: dayRaw['pickBoardId'],
+          title: dayRaw['pickTitle'] ?? '',
+          author: dayRaw['pickAuthor'] ?? '',
+          par: parseInt(dayRaw['pickPar'] ?? '0', 10),
+          ...(pickPostId !== undefined ? { postId: pickPostId } : {}),
+          ...(pickCode !== undefined ? { code: pickCode } : {}),
+        };
+      }
+    }
+
+    return c.json<InitResponse>({
+      status: 'ok',
+      postKind: kind,
+      username: username ?? null,
+      today,
+      msUntilNext: msUntilNextDay(),
+      ...(todayPostId !== undefined ? { todayPostId } : {}),
+      ...(puzzle !== undefined ? { puzzle } : {}),
+      ...(stats !== undefined ? { stats } : {}),
+      ...(result !== undefined ? { result } : {}),
+      ...(community !== undefined ? { community } : {}),
+      ...(pick !== undefined ? { pick } : {}),
+      seenTutorial,
+    });
+  } catch (err) {
+    console.error('[tiltyard] /init error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to load' }, 500);
+  }
+});
+
+// --- POST /api/complete ---
+router.post('/complete', async (c) => {
+  try {
+    const { username, snoovatar } = context;
+    if (!username) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Log in to save your result' }, 401);
+    }
+
+    const body = await c.req.json<CompleteRequest>();
+    const { key, moves, timeMs, undos, hints } = body;
+
+    if (!/^[UDLR]{1,200}$/.test(moves)) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Invalid moves' }, 400);
+    }
+
+    let code: string | undefined;
+    let par: number;
+    let isDaily = false;
+    let dayN: number | undefined;
+    let isLive = false;
+
+    if (key.startsWith('d')) {
+      isDaily = true;
+      dayN = parseInt(key.slice(1), 10);
+      const raw = await redis.hGetAll(K.day(dayN));
+      code = raw?.['code'];
+      par = parseInt(raw?.['par'] ?? '0', 10);
+      const today = dayNumberFor(Date.now());
+      isLive = dayN === today;
+    } else if (key.startsWith('b')) {
+      const boardId = key.slice(1);
+      const raw = await redis.hGetAll(K.board(boardId));
+      code = raw?.['code'];
+      par = parseInt(raw?.['par'] ?? '0', 10);
+    } else {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Invalid key' }, 400);
+    }
+
+    if (!code) return c.json<ErrorResponse>({ status: 'error', message: 'Puzzle not found' }, 404);
+
+    const puzzle = decodePuzzle(code);
+    const res = replay(puzzle, moves);
+    if (!res.won) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Solution does not win' }, 400);
+    }
+
+    const tilts = res.effective;
+    const clampedTime = Math.max(500, Math.min(timeMs, 86400_000));
+    const clampedUndos = Math.max(0, Math.min(undos, 9999));
+    const clampedHints = Math.max(0, Math.min(hints ?? 0, 999));
+    const stars = starsFor(tilts, par!);
+
+    const existing = await redis.hGet(K.res(key), username);
+    if (existing) {
+      const ex = JSON.parse(existing) as ResultData;
+      const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
+      const metaRaw = await redis.hGetAll(K.meta(key));
+      const community = parseCommunityStats(metaRaw ?? {});
+      const histRaw = await redis.hGetAll(K.hist(key));
+      return c.json<CompleteResponse>({
+        status: 'ok', tilts: ex.tilts, stars: ex.stars, newBest: false,
+        rank, community, histogram: parseHistogram(histRaw ?? {}),
+      });
+    }
+
+    const resData = { tilts, timeMs: clampedTime, stars, undos: clampedUndos, hints: clampedHints, shared: false };
+    await redis.hSet(K.res(key), { [username]: JSON.stringify(resData) });
+
+    await redis.hIncrBy(K.hist(key), String(tilts), 1);
+    await redis.hIncrBy(K.meta(key), 'solvers', 1);
+    if (tilts <= par!) await redis.hIncrBy(K.meta(key), 'parHitters', 1);
+    await redis.hIncrBy(K.meta(key), 'marbles', puzzle.marbles.length);
+    await redis.hSetNX(K.meta(key), 'first', username);
+    await redis.zAdd(K.lb(key), { member: username, score: lbScore(tilts, clampedTime) });
+
+    if (snoovatar) {
+      await redis.set(K.avatar(username), snoovatar);
+      await redis.expire(K.avatar(username), 30 * 86400);
+    }
+
+    const userRaw = await redis.hGetAll(K.user(username));
+    const userStats = parseUserStats(userRaw ?? {});
+
+    await redis.hIncrBy(K.user(username), 'solved', 1);
+    if (stars === 3) await redis.hIncrBy(K.user(username), 'threeStars', 1);
+
+    if (isDaily && isLive && dayN !== undefined) {
+      let newStreak: number;
+      if (userStats.lastDay === dayN - 1) newStreak = userStats.streak + 1;
+      else if (userStats.lastDay === dayN) newStreak = userStats.streak;
+      else newStreak = 1;
+      const newMax = Math.max(userStats.maxStreak, newStreak);
+      await redis.hSet(K.user(username), {
+        streak: String(newStreak),
+        maxStreak: String(newMax),
+        lastDay: String(dayN),
+      });
+
+      try {
+        const streakEnabled = await settings.get('streakFlair');
+        if (streakEnabled !== false) {
+          await setStreakFlair(username, newStreak, userStats.architect);
+        }
+      } catch (err) {
+        console.error('[tiltyard] flair update error', err);
+      }
+    }
+
+    const metaRaw = await redis.hGetAll(K.meta(key));
+    const community = parseCommunityStats(metaRaw ?? {});
+    try {
+      await realtime.send(`tiltyard_${key}`, { u: username, tilts, stars, solvers: community.solvers });
+    } catch { /* non-fatal */ }
+
+    const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
+    const histRaw = await redis.hGetAll(K.hist(key));
+
+    return c.json<CompleteResponse>({
+      status: 'ok', tilts, stars, newBest: true,
+      rank, community, histogram: parseHistogram(histRaw ?? {}),
+    });
+  } catch (err) {
+    console.error('[tiltyard] /complete error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to record result' }, 500);
+  }
+});
+
+// --- GET /api/leaderboard ---
+router.get('/leaderboard', async (c) => {
+  try {
+    const key = c.req.query('key') ?? '';
+    if (!key) return c.json<ErrorResponse>({ status: 'error', message: 'Missing key' }, 400);
+
+    const entries = await redis.zRange(K.lb(key), 0, 19, { by: 'rank' });
+    const rows: LeaderboardRow[] = await Promise.all(
+      entries.map(async (e, i) => {
+        const avatar = await redis.get(K.avatar(e.member));
+        const tilts = Math.floor(e.score / 10_000_000);
+        const timeMs = (e.score % 10_000_000) * 10;
+        return { rank: i + 1, username: e.member, tilts, timeMs, ...(avatar ? { avatar } : {}) };
+      }),
+    );
+
+    let me: LeaderboardResponse['me'];
+    if (context.username) {
+      const myRank = await redis.zRank(K.lb(key), context.username);
+      if (myRank !== null && myRank !== undefined && myRank >= 20) {
+        const score = await redis.zScore(K.lb(key), context.username);
+        if (score !== null && score !== undefined) {
+          const avatar = await redis.get(K.avatar(context.username));
+          me = {
+            rank: myRank + 1,
+            username: context.username,
+            tilts: Math.floor(score / 10_000_000),
+            timeMs: (score % 10_000_000) * 10,
+            ...(avatar ? { avatar } : {}),
+          };
+        }
+      }
+    }
+
+    return c.json<LeaderboardResponse>({ status: 'ok', rows, ...(me !== undefined ? { me } : {}) });
+  } catch (err) {
+    console.error('[tiltyard] /leaderboard error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to load leaderboard' }, 500);
+  }
+});
+
+// --- POST /api/share ---
+router.post('/share', async (c) => {
+  try {
+    const { username, postId } = context;
+    if (!username) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to share' }, 401);
+
+    const { key } = await c.req.json<{ key: string }>();
+    if (!key) return c.json<ErrorResponse>({ status: 'error', message: 'Missing key' }, 400);
+
+    const resRaw = await redis.hGet(K.res(key), username);
+    if (!resRaw) return c.json<ErrorResponse>({ status: 'error', message: 'No result to share' }, 400);
+    const res = JSON.parse(resRaw) as { tilts: number; stars: number; undos: number; hints: number; shared: boolean };
+    if (res.shared) return c.json({ status: 'ok', alreadyShared: true });
+
+    let text = '';
+    if (key.startsWith('d')) {
+      const n = parseInt(key.slice(1), 10);
+      const dayRaw = await redis.hGetAll(K.day(n));
+      const label = dayRaw?.['label'] ?? '';
+      const par = parseInt(dayRaw?.['par'] ?? '0', 10);
+      const d = dateForDay(n);
+      const utcDay = d.getUTCDay();
+      const weekdayIdx = utcDay === 0 ? 6 : utcDay - 1;
+      const weekday = WEEKDAY_NAMES[weekdayIdx]!;
+      const userRaw = await redis.hGetAll(K.user(username));
+      const userStats = parseUserStats(userRaw ?? {});
+      const streak = liveStreak(userStats, dayNumberFor(Date.now()));
+
+      const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${res.undos === 0 && res.hints === 0 ? ' · clean solve' : ''}`;
+      const streakLine = streak >= 2 ? `🔥 ${streak}-day streak` : '';
+      const code = dayRaw?.['code'] ?? '';
+      const marbleLine = buildMarbleLine(code);
+      text = [`Tiltyard #${n} · ${weekday} · ${label}`, starLine, streakLine, marbleLine]
+        .filter(Boolean).join('\n');
+    } else {
+      const boardId = key.slice(1);
+      const boardRaw = await redis.hGetAll(K.board(boardId));
+      const par = parseInt(boardRaw?.['par'] ?? '0', 10);
+      const title = boardRaw?.['title'] ?? 'Community Board';
+      const author = boardRaw?.['author'] ?? '';
+      const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})`;
+      const marbleLine = buildMarbleLine(boardRaw?.['code'] ?? '');
+      text = [`Board "${title}" by u/${author}`, starLine, marbleLine].filter(Boolean).join('\n');
+    }
+
+    if (!postId) return c.json<ErrorResponse>({ status: 'error', message: 'No post to comment on' }, 400);
+    try {
+      await reddit.submitComment({ id: postId, text, runAs: 'USER' });
+    } catch {
+      await reddit.submitComment({ id: postId, text: `u/${username} solved it:\n${text}`, runAs: 'APP' });
+    }
+
+    res.shared = true;
+    await redis.hSet(K.res(key), { [username]: JSON.stringify(res) });
+
+    return c.json({ status: 'ok' });
+  } catch (err) {
+    console.error('[tiltyard] /share error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to share' }, 500);
+  }
+});
+
+// --- POST /api/board/publish ---
+router.post('/board/publish', async (c) => {
+  try {
+    const { username } = context;
+    if (!username) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to publish' }, 401);
+
+    const allowBoards = await settings.get('allowUserBoards');
+    if (allowBoards === false) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Community boards are disabled' }, 403);
+    }
+
+    const rlKey = K.rl('publish', username);
+    const rlCount = await redis.get(rlKey);
+    if (rlCount && parseInt(rlCount, 10) >= 5) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Daily publish limit reached (5)' }, 429);
+    }
+
+    const body = await c.req.json<PublishRequest>();
+    const { code, title, solution } = body;
+
+    const trimTitle = title?.trim() ?? '';
+    if (!trimTitle || trimTitle.length < 3 || trimTitle.length > 40) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Title must be 3–40 characters' }, 400);
+    }
+    if (/https?:\/\//i.test(trimTitle)) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'No URLs in title' }, 400);
+    }
+
+    let puzzle;
+    try {
+      puzzle = decodePuzzle(code);
+    } catch {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Invalid board code' }, 400);
+    }
+    if (puzzle.w < 5 || puzzle.w > 8 || puzzle.h < 5 || puzzle.h > 8) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Board size must be 5–8' }, 400);
+    }
+    if (puzzle.marbles.length < 1 || puzzle.marbles.length > 6) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Need 1–6 marbles' }, 400);
+    }
+    const err = validatePuzzle(puzzle);
+    if (err) return c.json<ErrorResponse>({ status: 'error', message: `Invalid board: ${err}` }, 400);
+
+    if (!/^[UDLR]{1,200}$/.test(solution)) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Beat the board first to publish' }, 400);
+    }
+    const r = replay(puzzle, solution);
+    if (!r.won) return c.json<ErrorResponse>({ status: 'error', message: 'Solution does not win — test play the board first' }, 400);
+    const authorTilts = r.effective;
+
+    let par = authorTilts;
+    let solverPar: number | undefined;
+    try {
+      const { solve } = await import('../../shared/solver.ts');
+      const sol = solve(puzzle, { maxDepth: 30, maxNodes: 250000 });
+      if (sol) { solverPar = sol.par; par = sol.par; }
+    } catch { /* use author tilts */ }
+
+    if (par < 3) return c.json<ErrorResponse>({ status: 'error', message: 'Too easy – make them work for it (par must be ≥ 3)' }, 400);
+
+    await redis.incrBy(rlKey, 1);
+    await redis.expire(rlKey, 86400);
+
+    const { boardId, postId } = await publishBoard({
+      code, title: trimTitle, solution, authorTilts, author: username,
+    });
+
+    let message: string | undefined;
+    if (solverPar !== undefined && solverPar < authorTilts) {
+      message = `Published · par ${solverPar} (the solver found a faster line than yours!)`;
+    }
+
+    return c.json<PublishResponse>({
+      status: 'ok', boardId, postId, par,
+      ...(solverPar !== undefined ? { solverPar } : {}),
+      ...(message !== undefined ? { message } : {}),
+    });
+  } catch (err) {
+    console.error('[tiltyard] /board/publish error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to publish board' }, 500);
+  }
+});
+
+// --- POST /api/board/like ---
+router.post('/board/like', async (c) => {
+  try {
+    const { username } = context;
+    if (!username) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to like' }, 401);
+
+    const { id } = await c.req.json<{ id: string }>();
+    if (!id) return c.json<ErrorResponse>({ status: 'error', message: 'Missing board id' }, 400);
+
+    const author = await redis.hGet(K.board(id), 'author');
+    if (author === username) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Cannot like your own board' }, 400);
+    }
+
+    const result = await likeBoard(id, username);
+    return c.json({ status: 'ok', ...result });
+  } catch (err) {
+    console.error('[tiltyard] /board/like error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to like' }, 500);
+  }
+});
+
+// --- GET /api/hub ---
+router.get('/hub', async (c) => {
+  try {
+    const data = await getHubData(context.username ?? undefined);
+    return c.json(data);
+  } catch (err) {
+    console.error('[tiltyard] /hub error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Failed to load hub' }, 500);
+  }
+});
+
+// --- POST /api/tutorial-done ---
+router.post('/tutorial-done', async (c) => {
+  try {
+    if (context.username) {
+      await redis.hSet(K.user(context.username), { tutorial: '1' });
+    }
+    return c.json({ status: 'ok' });
+  } catch (err) {
+    console.error('[tiltyard] /tutorial-done error', err);
+    return c.json({ status: 'ok' }); // non-fatal
+  }
+});
+
+function parseHistogram(raw: Record<string, string>): Record<string, number> {
+  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, parseInt(v, 10)]));
+}
+
+function buildMarbleLine(code: string): string {
+  if (!code) return '';
+  try {
+    const pz = decodePuzzle(code);
+    const colourSet = new Set(pz.marbles.map(m => m.c));
+    const emojis = [...colourSet].sort().map(c => MARBLE_EMOJI[c] ?? '').filter(Boolean);
+    return emojis.length > 0 ? `${emojis.join('')} all home` : '';
+  } catch {
+    return '';
+  }
+}
+
+export default router;
