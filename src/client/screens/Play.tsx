@@ -7,7 +7,7 @@ import { Board } from '../components/Board.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { Confetti } from '../components/Confetti.tsx';
 import { sound } from '../lib/sound.ts';
-import { hapticSink, hapticWin } from '../lib/haptics.ts';
+import { hapticSink, hapticWin, hapticTilt, hapticClack, hapticFall, hapticUndo } from '../lib/haptics.ts';
 import { woodForDay, WOOD_LABEL } from '../lib/wood.ts';
 
 type PlayProps = {
@@ -54,11 +54,14 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
 
     if (!result.changed) {
       sound.thunk();
+      hapticClack();
       setTiltDir(dir);
       setTimeout(() => { setTiltDir(null); setStatus('playing'); }, 220);
       return;
     }
 
+    sound.tilt();
+    hapticTilt();
     history.current.push(state);
     setTiltDir(dir);
     setMoves(result.moves);
@@ -67,6 +70,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
 
     if (result.fell) {
       sound.fall();
+      hapticFall();
     } else {
       result.moves.forEach(mv => {
         if (mv.outcome === 'sink') { sound.plop(); hapticSink(); }
@@ -119,6 +123,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     if (status !== 'playing' && status !== 'failed') return;
     const prev = history.current.pop();
     if (!prev) return;
+    hapticUndo();
     setState(prev);
     setMoveLog(log => log.slice(0, -1));
     setTiltCount(t => Math.max(0, t - 1));
