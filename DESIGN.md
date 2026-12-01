@@ -40,6 +40,23 @@ Fraunces (display: titles, scores) + Instrument Sans (UI). No other faces.
 - Marbles that stop against a wall overshoot slightly; sinking/falling accelerates in.
 - `prefers-reduced-motion` disables tilt, pre-tilt, confetti and shortens every entrance.
 
+## Sound
+All synthesized via WebAudio — no audio files:
+- **Roll**: filtered noise with wood-resonance body tone
+- **Clack**: sharp dual-oscillator wooden impact
+- **Plop**: hollow pitch-sweep (marble into wooden cup)
+- **Fall**: descending rattling tumble
+- **Win**: 5-note marimba arpeggio (sine + triangle detuned)
+- **Tilt creak**: subtle filtered noise
+- **Thunk**: dull blocked-tilt thud
+
+## Haptics
+Every interaction has tactile feedback via `navigator.vibrate`:
+tilt (5ms), clack (8ms), sink (10ms), fall (descending), win (celebration), undo (double-tap).
+
+## Confetti
+28 brass and marble-colored chips on win. Respects `prefers-reduced-motion`.
+
 ## Design Lab
 `npm run lab` opens `src/client/lab.html` (dev only, not in the Devvit build):
 `?view=woods` (all species), `?view=play&day=N`, `?view=result&day=N`.
