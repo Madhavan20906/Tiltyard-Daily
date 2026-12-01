@@ -1,0 +1,181 @@
+/* ─── TILTYARD DESIGN TOKENS ────────────────────────────────────────────────
+   "Heirloom Toy" design system — a wooden tilt-maze on billiard felt
+   One virtual light source: top-left, 35° elevation
+   ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Felt (table surface) ── */
+  --felt-900: #0B1C14;
+  --felt-800: #10261C;
+  --felt-700: #173528;
+  --felt-600: #1F4535;
+
+  /* ── Walnut (frame) ── */
+  --walnut-900: #2E1C11;
+  --walnut-700: #4A2E1C;
+  --walnut-500: #6B4429;
+  --walnut-300: #8F6342;
+
+  /* ── Brass (accent) ── */
+  --brass-700: #8E6420;
+  --brass-500: #C9973F;
+  --brass-300: #E6B75A;
+  --brass-100: #F6DFA6;
+
+  /* ── Paper (scorecard) ── */
+  --paper:        #F3EADB;
+  --paper-shade:  #E4D7C1;
+  --ink:          #1C1410;
+  --ink-soft:     #4B3D33;
+
+  /* ── Text ── */
+  --cream-text:  #F4EBD9;
+  --muted-text:  #A9BBB0;
+
+  /* ── Marble palette ── */
+  --m-vermilion: #E2492B;
+  --m-lagoon:    #138FA0;
+  --m-saffron:   #EFB012;
+  --m-plum:      #6E3F8F;
+
+  /* ── Status ── */
+  --danger-ember:  #D9542F;
+  --success-moss:  #7FB069;
+
+  /* ══ WEEKDAY WOOD SPECIES ══════════════════════════════════════════════════
+     base = playfield   grain-l/d = gradient stops   wall-t/s = wall faces
+     ─────────────────────────────────────────────────────────────────────── */
+
+  /* Monday · Maple · Gentle */
+  --wood-mon-base:    #EAD3A8;
+  --wood-mon-grain-l: #F2DFB8;
+  --wood-mon-grain-d: #D8BC8C;
+  --wood-mon-wall-t:  #C8A87A;
+  --wood-mon-wall-s:  #9E7E55;
+  --wood-mon-inlay:   var(--brass-300);
+
+  /* Tuesday · Birch · Easy */
+  --wood-tue-base:    #E3C79A;
+  --wood-tue-grain-l: #EDD5AD;
+  --wood-tue-grain-d: #CCB080;
+  --wood-tue-wall-t:  #B89A6E;
+  --wood-tue-wall-s:  #8E7250;
+  --wood-tue-inlay:   var(--brass-300);
+
+  /* Wednesday · Oak · Steady */
+  --wood-wed-base:    #CFA673;
+  --wood-wed-grain-l: #DCBA88;
+  --wood-wed-grain-d: #B88E5C;
+  --wood-wed-wall-t:  #A07848;
+  --wood-wed-wall-s:  #74552E;
+  --wood-wed-inlay:   var(--brass-500);
+
+  /* Thursday · Cherry · Tricky */
+  --wood-thu-base:    #B9774E;
+  --wood-thu-grain-l: #CC8F63;
+  --wood-thu-grain-d: #9E5E38;
+  --wood-thu-wall-t:  #8A4E2C;
+  --wood-thu-wall-s:  #62331A;
+  --wood-thu-inlay:   var(--brass-500);
+
+  /* Friday · Teak · Sly */
+  --wood-fri-base:    #9C6A3F;
+  --wood-fri-grain-l: #AF7E52;
+  --wood-fri-grain-d: #835430;
+  --wood-fri-wall-t:  #6E4322;
+  --wood-fri-wall-s:  #4E2E12;
+  --wood-fri-inlay:   var(--brass-500);
+
+  /* Saturday · Walnut · Devious */
+  --wood-sat-base:    #6E4A30;
+  --wood-sat-grain-l: #815A3E;
+  --wood-sat-grain-d: #573520;
+  --wood-sat-wall-t:  #462A18;
+  --wood-sat-wall-s:  #2E1A0C;
+  --wood-sat-inlay:   var(--brass-700);
+
+  /* Sunday · Ebony · Gauntlet */
+  --wood-sun-base:    #2F2622;
+  --wood-sun-grain-l: #3E3330;
+  --wood-sun-grain-d: #1C1614;
+  --wood-sun-wall-t:  #5E4B43;
+  --wood-sun-wall-s:  #1E1412;
+  --wood-sun-inlay:   var(--brass-300);
+
+  /* Community · Ash */
+  --wood-ash-base:    #D8C7A6;
+  --wood-ash-grain-l: #E6D8BE;
+  --wood-ash-grain-d: #C4AF8C;
+  --wood-ash-wall-t:  #AA9270;
+  --wood-ash-wall-s:  #7E6A4E;
+  --wood-ash-inlay:   var(--brass-500);
+
+  /* ══ ACTIVE WOOD (set by screen) ══════════════════════════════════════════
+     Defaults to Monday / Maple. JS swaps these per weekday.               */
+  --wood-base:    var(--wood-mon-base);
+  --wood-grain-l: var(--wood-mon-grain-l);
+  --wood-grain-d: var(--wood-mon-grain-d);
+  --wood-wall-t:  var(--wood-mon-wall-t);
+  --wood-wall-s:  var(--wood-mon-wall-s);
+  --wood-inlay:   var(--wood-mon-inlay);
+
+  /* ══ ELEVATION (virtual light: top-left, 35°) ════════════════════════════ */
+  --e-inset: inset 0 2px 6px rgba(20,10,4,.55), inset 0 1px 2px rgba(20,10,4,.35);
+  --e-0:     none;
+  --e-1:     0 2px 0 rgba(20,10,4,.55), 0 1px 4px rgba(20,10,4,.30);
+  --e-2:     0 3px 6px rgba(20,10,4,.50), 0 1px 2px rgba(20,10,4,.35);
+  --e-3:     0 10px 32px rgba(20,10,4,.65), 0 4px 10px rgba(20,10,4,.40), 0 1px 3px rgba(20,10,4,.25);
+  --e-4:     0 2px 32px rgba(20,10,4,.30), 0 1px 8px rgba(20,10,4,.20);
+
+  /* ══ MOTION ══════════════════════════════════════════════════════════════= */
+  --dur-snap:    80ms;
+  --dur-quick:   160ms;
+  --dur-normal:  260ms;
+  --dur-slow:    420ms;
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --ease-decel:  cubic-bezier(.0,0,.2,1);
+  --ease-accel:  cubic-bezier(.4,0,1,1);
+
+  /* ══ SHAPE ════════════════════════════════════════════════════════════════ */
+  --r-board:    22px;   /* outer board frame */
+  --r-field:    10px;   /* playfield inner */
+  --r-btn:      14px;   /* engraved buttons */
+  --r-pill:     100px;
+  --tap:        44px;   /* min touch target */
+
+  /* ══ TYPE ════════════════════════════════════════════════════════════════= */
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-ui:      'Instrument Sans', system-ui, sans-serif;
+
+  /* ══ LEGACY ALIASES (older screens still reference these names) ═════════ */
+  --felt:          var(--felt-700);
+  --felt-deep:     var(--felt-900);
+  --walnut:        var(--walnut-700);
+  --walnut-hi:     var(--walnut-500);
+  --walnut-shadow: var(--walnut-900);
+  --maple:         var(--wood-base);
+  --maple-dark:    var(--wood-grain-d);
+  --wall-top:      var(--wood-wall-t);
+  --wall-side:     var(--wood-wall-s);
+  --vermilion:     var(--m-vermilion);
+  --lagoon:        var(--m-lagoon);
+  --saffron:       var(--m-saffron);
+  --plum:          var(--m-plum);
+  --hole-bg:       #0D0805;
+  --hole-bg2:      #2A1A10;
+  --cream:         var(--cream-text);
+  --muted:         var(--muted-text);
+  --brass:         var(--brass-500);
+  --radius-pill:   var(--r-pill);
+  --tap-target:    var(--tap);
+}
+
+/* ── Weekday data-wood overrides ─────────────────────────────────────────── */
+[data-wood="mon"] { --wood-base: var(--wood-mon-base); --wood-grain-l: var(--wood-mon-grain-l); --wood-grain-d: var(--wood-mon-grain-d); --wood-wall-t: var(--wood-mon-wall-t); --wood-wall-s: var(--wood-mon-wall-s); --wood-inlay: var(--wood-mon-inlay); }
+[data-wood="tue"] { --wood-base: var(--wood-tue-base); --wood-grain-l: var(--wood-tue-grain-l); --wood-grain-d: var(--wood-tue-grain-d); --wood-wall-t: var(--wood-tue-wall-t); --wood-wall-s: var(--wood-tue-wall-s); --wood-inlay: var(--wood-tue-inlay); }
+[data-wood="wed"] { --wood-base: var(--wood-wed-base); --wood-grain-l: var(--wood-wed-grain-l); --wood-grain-d: var(--wood-wed-grain-d); --wood-wall-t: var(--wood-wed-wall-t); --wood-wall-s: var(--wood-wed-wall-s); --wood-inlay: var(--wood-wed-inlay); }
+[data-wood="thu"] { --wood-base: var(--wood-thu-base); --wood-grain-l: var(--wood-thu-grain-l); --wood-grain-d: var(--wood-thu-grain-d); --wood-wall-t: var(--wood-thu-wall-t); --wood-wall-s: var(--wood-thu-wall-s); --wood-inlay: var(--wood-thu-inlay); }
+[data-wood="fri"] { --wood-base: var(--wood-fri-base); --wood-grain-l: var(--wood-fri-grain-l); --wood-grain-d: var(--wood-fri-grain-d); --wood-wall-t: var(--wood-fri-wall-t); --wood-wall-s: var(--wood-fri-wall-s); --wood-inlay: var(--wood-fri-inlay); }
+[data-wood="sat"] { --wood-base: var(--wood-sat-base); --wood-grain-l: var(--wood-sat-grain-l); --wood-grain-d: var(--wood-sat-grain-d); --wood-wall-t: var(--wood-sat-wall-t); --wood-wall-s: var(--wood-sat-wall-s); --wood-inlay: var(--wood-sat-inlay); }
+[data-wood="sun"] { --wood-base: var(--wood-sun-base); --wood-grain-l: var(--wood-sun-grain-l); --wood-grain-d: var(--wood-sun-grain-d); --wood-wall-t: var(--wood-sun-wall-t); --wood-wall-s: var(--wood-sun-wall-s); --wood-inlay: var(--wood-sun-inlay); }
+[data-wood="ash"] { --wood-base: var(--wood-ash-base); --wood-grain-l: var(--wood-ash-grain-l); --wood-grain-d: var(--wood-ash-grain-d); --wood-wall-t: var(--wood-ash-wall-t); --wood-wall-s: var(--wood-ash-wall-s); --wood-inlay: var(--wood-ash-inlay); }
