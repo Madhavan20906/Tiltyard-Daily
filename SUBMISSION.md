@@ -42,7 +42,7 @@ The board looks like a crafted wooden object — walnut frame, maple playfield w
 - App listing: `developers.reddit.com/apps/tiltyard` (after upload)
 - Demo subreddit: `reddit.com/r/tiltyard_dev` (public, <200 members)
 - Demo post: [pinned post on r/tiltyard_dev]
-- GitHub: [link to public repo]
+- GitHub: https://github.com/Madhavan20906/Tiltyard
 - Demo video: [YouTube link, <60 seconds]
 
 **New project:** Created during the submission period (November–December 2026).
