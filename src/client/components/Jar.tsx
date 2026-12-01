@@ -5,10 +5,9 @@ type JarProps = {
 };
 
 const COLOURS = ['#E4572E', '#17A8B8', '#F2B705', '#7E52A0'];
-// Pre-seeded positions for up to 60 marbles
 const POSITIONS = Array.from({ length: 60 }, (_, i) => ({
   x: 10 + ((i * 37 + i * i * 7) % 50),
-  y: 70 + ((i * 53 + i * 11) % 40),
+  y: 75 + ((i * 53 + i * 11) % 33),
   c: COLOURS[i % 4]!,
 }));
 
@@ -24,6 +23,7 @@ export function Jar({ count }: JarProps) {
   }, [count]);
 
   const visible = Math.min(count, 60);
+  const fillY = visible > 0 ? Math.min(...POSITIONS.slice(0, visible).map(p => p.y)) - 3 : 110;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
@@ -41,6 +41,17 @@ export function Jar({ count }: JarProps) {
         {/* Lid */}
         <rect x={18} y={16} width={34} height={7} rx={3.5}
           fill="var(--walnut)" stroke="var(--walnut-hi)" strokeWidth="1" />
+        {/* Brass knob */}
+        <circle cx={35} cy={15} r={3.5}
+          fill="var(--brass-500)" stroke="var(--brass-700)" strokeWidth="0.8" />
+        <circle cx={34} cy={14} r={1.2} fill="rgba(255,255,255,0.35)" />
+
+        {/* Fill line */}
+        {visible > 0 && (
+          <line x1={12} y1={fillY} x2={58} y2={fillY}
+            stroke="rgba(200,220,210,0.12)" strokeWidth="0.8" strokeDasharray="3 2" />
+        )}
+
         {/* Marbles */}
         {POSITIONS.slice(0, visible).map((pos, i) => (
           <circle
@@ -53,11 +64,14 @@ export function Jar({ count }: JarProps) {
             style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.4))' }}
           />
         ))}
-        {/* Glass highlight */}
+        {/* Glass highlight left */}
         <path d="M18 40 Q16 60 17 85" stroke="rgba(255,255,255,0.15)" strokeWidth="2" strokeLinecap="round" />
+        {/* Glass highlight right */}
+        <path d="M53 42 Q54 62 53 82" stroke="rgba(255,255,255,0.08)" strokeWidth="1.2" strokeLinecap="round" />
       </svg>
-      <span style={{ fontSize: 13, color: 'var(--cream)', fontWeight: 600 }}>
-        {count.toLocaleString()} sunk today
+      <span style={{ fontSize: 13, color: 'var(--cream)', fontWeight: 600, display: 'flex', alignItems: 'baseline', gap: 4 }}>
+        <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15 }}>{count.toLocaleString()}</span>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12 }}>sunk today</span>
       </span>
     </div>
   );
