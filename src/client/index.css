@@ -187,6 +187,7 @@ body::before {
   font-weight: 700;
   letter-spacing: 0.01em;
 }
+.btn-brass:hover { filter: brightness(1.06); box-shadow: var(--e-2), inset 0 1px 0 rgba(255,255,255,0.28), 0 0 12px rgba(201,151,63,0.2); }
 .btn-brass:active { filter: brightness(0.92); }
 
 .btn-primary {
@@ -200,6 +201,7 @@ body::before {
   color: var(--cream-text);
   border: 1.5px solid rgba(244,235,217,0.2);
 }
+.btn-ghost:hover { background: rgba(244,235,217,0.06); border-color: rgba(244,235,217,0.35); }
 
 /* ══ GAME HUD CONTROLS ═════════════════════════════════════════════════════ */
 
