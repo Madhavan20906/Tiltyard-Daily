@@ -31,10 +31,10 @@ export function BoardThumb({ code, size = 72, day }: BoardThumbProps) {
         gridTemplateColumns: `repeat(${pz.w}, 1fr)`,
         gap: 1,
         background: 'linear-gradient(145deg, var(--walnut-hi) 0%, var(--walnut-shadow) 100%)',
-        borderRadius: 6,
+        borderRadius: Math.max(4, Math.round(size * 0.08)),
         padding: Math.max(2, Math.round(size * 0.04)),
         flexShrink: 0,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)',
+        boxShadow: '0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(201,151,63,0.2)',
       }}
       aria-hidden="true"
     >
