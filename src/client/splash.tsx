@@ -179,7 +179,7 @@ function Splash() {
 
   return (
     <div style={CARD}>
-      <Wordmark day={puzzle.day} subtitle={puzzle.subtitle} />
+      <Wordmark {...(puzzle.day !== undefined ? { day: puzzle.day } : {})} {...(puzzle.subtitle !== undefined ? { subtitle: puzzle.subtitle } : {})} />
 
       {/* Board preview card */}
       <div style={{
