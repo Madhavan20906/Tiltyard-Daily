@@ -5,6 +5,7 @@ import { hintFrom } from '../../shared/solver.ts';
 import type { ResultData } from '../../shared/api.ts';
 import { Board } from '../components/Board.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { Confetti } from '../components/Confetti.tsx';
 import { sound } from '../lib/sound.ts';
 import { hapticSink, hapticWin } from '../lib/haptics.ts';
 import { woodForDay, WOOD_LABEL } from '../lib/wood.ts';
@@ -188,6 +189,8 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
           Practice round · your score stands at {existingResult.tilts} tilts
         </div>
       )}
+
+      <Confetti active={status === 'won'} />
 
       {/* ── Board ── */}
       <main style={{ flex: 1, padding: '10px 12px', minHeight: 0, position: 'relative', zIndex: 1 }}>
