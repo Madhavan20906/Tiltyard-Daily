@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.devvit/
+*.local
+.env
+.env.*
+*.log
+.DS_Store
+.playwright-mcp/
+.vscode/
+.idea/

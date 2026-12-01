@@ -1,0 +1,109 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "tiltyard",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html",
+        "height": "tall",
+        "styles": {
+          "backgroundColor": "#173528FF",
+          "backgroundColorDark": "#0F241BFF"
+        }
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "realtime": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user"
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Tiltyard: post today's board",
+        "description": "Create today's daily board now (safe to repeat)",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-daily"
+      },
+      {
+        "label": "Tiltyard: create Workshop hub",
+        "description": "Post the hub with archive and community boards",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-hub"
+      },
+      {
+        "label": "Tiltyard: build a board",
+        "description": "Open the board Workshop",
+        "location": "subreddit",
+        "forUserType": "user",
+        "endpoint": "/internal/menu/open-workshop"
+      },
+      {
+        "label": "Tiltyard: remove this board from picks",
+        "description": "Exclude a community board from Community Pick",
+        "location": "post",
+        "postFilter": "currentApp",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/unfeature"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onAppUpgrade": "/internal/triggers/on-app-upgrade"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-rollover": {
+        "endpoint": "/internal/scheduler/daily-rollover",
+        "cron": "0 0 * * *"
+      },
+      "daily-safety": {
+        "endpoint": "/internal/scheduler/daily-rollover",
+        "cron": "15 * * * *"
+      }
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "streakFlair": {
+        "type": "boolean",
+        "label": "Award streak flair",
+        "helpText": "Show each player's Tiltyard streak as user flair",
+        "defaultValue": true
+      },
+      "stickyDaily": {
+        "type": "boolean",
+        "label": "Sticky the daily board",
+        "helpText": "Sticky today's board and unsticky yesterday's",
+        "defaultValue": true
+      },
+      "allowUserBoards": {
+        "type": "boolean",
+        "label": "Allow community boards",
+        "helpText": "Let players publish boards from the Workshop",
+        "defaultValue": true
+      }
+    }
+  },
+  "marketingAssets": {
+    "icon": "assets/icon.png"
+  },
+  "dev": {
+    "subreddit": "tiltyard_dev"
+  }
+}
