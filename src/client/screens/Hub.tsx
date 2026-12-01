@@ -5,6 +5,7 @@ import { getHub, likeBoard } from '../lib/api.ts';
 import { BoardThumb } from '../components/BoardThumb.tsx';
 import { Jar } from '../components/Jar.tsx';
 import { Stars } from '../components/Stars.tsx';
+import { Icon } from '../components/Icon.tsx';
 import { Stats } from './Stats.tsx';
 
 type HubProps = { onPlay: () => void; onBuild: () => void; marbles?: number; stats?: UserStats };
@@ -33,45 +34,116 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
   const boards = tab === 'top' ? (data?.topBoards ?? []) : (data?.newBoards ?? []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100dvh', background: 'var(--felt)', color: 'var(--cream)', overflow: 'hidden' }}>
-      <div style={{ padding: '14px 16px 10px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 22, color: 'var(--brass)' }}>The Yard</div>
-        {stats && <button onClick={() => setShowStats(v => !v)} className="btn btn-ghost" style={{ fontSize: 13, padding: '0 12px', minHeight: 32 }}>{showStats ? 'Hide stats' : 'Your stats'}</button>}
+    <div style={{
+      display: 'flex', flexDirection: 'column', height: '100dvh', overflow: 'hidden',
+      color: 'var(--cream-text)',
+      background: 'radial-gradient(ellipse 100% 55% at 50% 15%, var(--felt-600) 0%, var(--felt-900) 100%)',
+    }}>
+      {/* Header */}
+      <div style={{
+        padding: '14px 16px 10px', flexShrink: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+          <span style={{
+            fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 24,
+            color: 'var(--brass-300)',
+            textShadow: '0 1px 0 rgba(255,236,200,0.3), 0 -1px 0 rgba(20,10,4,0.6)',
+          }}>
+            The Yard
+          </span>
+          <div style={{
+            width: 30, height: 1.5, borderRadius: 1, marginLeft: 2,
+            background: 'linear-gradient(90deg, var(--brass-500), transparent)',
+          }} />
+        </div>
+        {stats && (
+          <button
+            onClick={() => setShowStats(v => !v)}
+            className="btn btn-ghost"
+            style={{ fontSize: 13, padding: '0 12px', minHeight: 32, color: 'var(--brass-300)' }}
+          >
+            {showStats ? 'Hide stats' : 'Your stats'}
+          </button>
+        )}
       </div>
 
       <div className="scroll-y" style={{ flex: 1 }}>
-        {showStats && stats && <div style={{ padding: '0 16px 16px' }}><Stats stats={stats} /></div>}
+        {/* Stats panel */}
+        {showStats && stats && (
+          <div style={{ padding: '0 16px 16px' }}>
+            <Stats stats={stats} />
+          </div>
+        )}
 
+        {/* Today's board card */}
         {data?.days[0] && (
           <div style={{ padding: '0 16px 16px' }}>
-            <div style={{ background: 'var(--walnut)', borderRadius: 14, padding: 14, display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div style={{
+              background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
+              borderRadius: 'var(--r-btn)', padding: 14,
+              boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.16), inset 0 0 0 1px rgba(201,151,63,0.2)',
+              display: 'flex', gap: 14, alignItems: 'center',
+            }}>
               <BoardThumb code={data.days[0].code} size={80} day={data.days[0].day} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 2 }}>Today · {data.days[0].label}</div>
-                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16 }}>Tiltyard #{data.days[0].day}</div>
-                <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>par {data.days[0].par}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{
+                  fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
+                  color: 'var(--walnut-300)', marginBottom: 3,
+                }}>
+                  Today &middot; {data.days[0].label}
+                </div>
+                <div style={{
+                  fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17,
+                  color: 'var(--brass-100)',
+                  textShadow: '0 -1px 0 rgba(20,10,4,0.5)',
+                }}>
+                  Tiltyard #{data.days[0].day}
+                </div>
+                <div style={{ fontSize: 13, color: 'var(--walnut-300)', marginTop: 3, fontWeight: 600 }}>
+                  par {data.days[0].par}
+                </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end', flexShrink: 0 }}>
                 <Jar count={marbles} />
-                <button onClick={onPlay} className="btn btn-brass" style={{ minWidth: 80 }}>Play</button>
+                <button onClick={onPlay} className="btn btn-brass" style={{ minWidth: 80, minHeight: 42 }}>Play</button>
               </div>
             </div>
           </div>
         )}
 
-        <div style={{ padding: '0 16px 16px' }}>
-          <button onClick={onBuild} className="btn btn-ghost" style={{ width: '100%', fontSize: 14 }}>Build a board →</button>
+        {/* Build a board */}
+        <div style={{ padding: '0 16px 14px' }}>
+          <button onClick={onBuild} className="btn btn-ghost" style={{ width: '100%', fontSize: 14, gap: 6 }}>
+            Build a board
+            <Icon name="share" size={14} />
+          </button>
         </div>
 
+        {/* Archive */}
         {(data?.days.slice(1) ?? []).length > 0 && (
           <div style={{ padding: '0 16px 16px' }}>
-            <div style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 600, marginBottom: 8 }}>Archive</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(68px, 1fr))', gap: 8 }}>
+            <div style={{
+              fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
+              color: 'var(--muted-text)', marginBottom: 10,
+            }}>
+              Archive
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 8 }}>
               {data!.days.slice(1).map(day => (
-                <button key={day.day} onClick={() => day.postId && navigateToPost(day.postId as `t3_${string}`)}
-                  style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 8, padding: 6, border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                <button
+                  key={day.day}
+                  onClick={() => day.postId && navigateToPost(day.postId as `t3_${string}`)}
+                  style={{
+                    background: 'linear-gradient(170deg, var(--walnut-700) 0%, var(--walnut-900) 100%)',
+                    borderRadius: 10, padding: 6, border: 'none', cursor: 'pointer',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+                    boxShadow: 'var(--e-1), inset 0 1px 0 rgba(255,236,200,0.08)',
+                    transition: 'transform var(--dur-snap)',
+                  }}
+                >
                   <BoardThumb code={day.code} size={52} day={day.day} />
-                  <div style={{ fontSize: 10, color: 'var(--muted)' }}>#{day.day}</div>
+                  <div style={{ fontSize: 10, color: 'var(--walnut-300)', fontWeight: 600 }}>#{day.day}</div>
                   {day.yourStars && <Stars count={day.yourStars} size={9} />}
                 </button>
               ))}
@@ -79,32 +151,91 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
           </div>
         )}
 
+        {/* Community boards */}
         <div style={{ padding: '0 16px 16px' }}>
-          <div style={{ display: 'flex', gap: 0, marginBottom: 10, borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)' }}>
+          {/* Tab bar */}
+          <div style={{
+            display: 'flex', marginBottom: 12, borderRadius: 10, overflow: 'hidden',
+            background: 'linear-gradient(170deg, var(--walnut-700), var(--walnut-900))',
+            boxShadow: 'inset 0 1px 0 rgba(255,236,200,0.06)',
+            position: 'relative',
+          }}>
             {(['top', 'new'] as HubTab[]).map(t => (
-              <button key={t} onClick={() => setTab(t)} style={{ flex: 1, padding: '8px 0', background: tab === t ? 'var(--walnut)' : 'transparent', color: tab === t ? 'var(--cream)' : 'var(--muted)', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                style={{
+                  flex: 1, padding: '9px 0', border: 'none', cursor: 'pointer',
+                  fontSize: 13, fontWeight: 700, letterSpacing: '0.02em',
+                  background: tab === t
+                    ? 'linear-gradient(170deg, var(--walnut-500), var(--walnut-700))'
+                    : 'transparent',
+                  color: tab === t ? 'var(--brass-100)' : 'var(--muted-text)',
+                  borderBottom: tab === t ? '2px solid var(--brass-500)' : '2px solid transparent',
+                  transition: 'color var(--dur-quick), background var(--dur-quick)',
+                }}
+              >
                 {t === 'top' ? 'Top boards' : 'New boards'}
               </button>
             ))}
           </div>
-          {loading && [1,2,3].map(i => <div key={i} className="skeleton" style={{ height: 68, borderRadius: 10, marginBottom: 8 }} />)}
+
+          {/* Loading skeletons */}
+          {loading && [1, 2, 3].map(i => (
+            <div key={i} className="skeleton" style={{ height: 68, borderRadius: 10, marginBottom: 8 }} />
+          ))}
+
+          {/* Board list */}
           {!loading && boards.map(board => (
-            <div key={board.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-              <button onClick={() => board.postId && navigateToPost(board.postId as `t3_${string}`)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+            <div key={board.id} style={{
+              display: 'flex', gap: 10, alignItems: 'center', padding: '10px 0',
+              borderBottom: '1px solid rgba(255,255,255,0.05)',
+            }}>
+              <button
+                onClick={() => board.postId && navigateToPost(board.postId as `t3_${string}`)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, flexShrink: 0 }}
+              >
                 <BoardThumb code={board.code} size={52} />
               </button>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{board.title}</div>
-                <div style={{ fontSize: 11, color: 'var(--muted)' }}>by u/{board.author} · par {board.par}</div>
+                <div style={{
+                  fontSize: 14, fontWeight: 600, color: 'var(--cream-text)',
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                }}>
+                  {board.title}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--muted-text)', marginTop: 1 }}>
+                  by u/{board.author} &middot; par {board.par}
+                </div>
               </div>
-              <button onClick={() => handleLike(board.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, padding: '0 4px', color: likedIds.has(board.id) ? 'var(--brass)' : 'var(--muted)' }}>
+              <button
+                onClick={() => handleLike(board.id)}
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+                  padding: '4px 6px', borderRadius: 8,
+                  color: likedIds.has(board.id) ? 'var(--brass-300)' : 'var(--muted-text)',
+                  transition: 'color var(--dur-quick)',
+                }}
+                aria-label={likedIds.has(board.id) ? 'Unlike' : 'Like'}
+              >
                 <span style={{ fontSize: 16 }}>{likedIds.has(board.id) ? '♥' : '♡'}</span>
-                <span style={{ fontSize: 10 }}>{likeCounts[board.id] ?? board.likes}</span>
+                <span style={{ fontSize: 10, fontWeight: 600 }}>{likeCounts[board.id] ?? board.likes}</span>
               </button>
             </div>
           ))}
+
+          {/* Empty state */}
           {!loading && boards.length === 0 && (
-            <div style={{ padding: '20px 0', textAlign: 'center', color: 'var(--muted)', fontSize: 13 }}>No community boards yet. Be the first to build one!</div>
+            <div style={{
+              padding: '28px 16px', textAlign: 'center',
+              color: 'var(--muted-text)', fontSize: 14, lineHeight: 1.6,
+            }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--brass-300)', marginBottom: 6 }}>
+                No community boards yet
+              </div>
+              Be the first to build one in the Workshop.
+            </div>
           )}
         </div>
       </div>
