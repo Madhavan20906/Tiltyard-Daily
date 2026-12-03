@@ -8,6 +8,11 @@ import { initialState } from '../shared/engine.ts';
 import { Board } from './components/Board.tsx';
 import { Play } from './screens/Play.tsx';
 import { Result } from './screens/Result.tsx';
+import { Tutorial } from './screens/Tutorial.tsx';
+import { Hub } from './screens/Hub.tsx';
+import { Leaderboard } from './screens/Leaderboard.tsx';
+import { Stats } from './screens/Stats.tsx';
+import { Workshop } from './screens/Workshop.tsx';
 import { WOOD_LABEL, woodForDay, type WoodSpecies } from './lib/wood.ts';
 import './index.css';
 
@@ -47,10 +52,39 @@ function Woods() {
   );
 }
 
+const STATS = { solved: 23, threeStars: 9, streak: 6, maxStreak: 11, boardsBuilt: 2, architect: true, lastDay: day };
+const NAMES = ['marble_mason', 'tiltsmith', 'demo_player', 'walnut_wizard', 'par_for_course', 'brassknob', 'u_rolling', 'felt_tip', 'sinkhole_sam', 'gravity_gal', 'oak_and_awe', 'ebony_ivory'];
+
+// Serve canned /api responses so data-fetching screens render without a server.
+const realFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const url = String(input instanceof Request ? input.url : input);
+  const json = (b: unknown) => new Response(JSON.stringify(b), { headers: { 'Content-Type': 'application/json' } });
+  if (url.includes('/api/hub')) {
+    const days = Array.from({ length: Math.min(day, 9) }, (_, i) => {
+      const n = day - 1 - i; const g = boardFor(n);
+      return { day: n, label: labelForDay(n), code: g.code, par: g.par, solvers: 1400 - i * 90, postId: `t3_d${n}`, ...(i % 3 !== 2 ? { yourStars: (3 - (i % 3)) as 1 | 2 | 3 } : {}) };
+    });
+    const boards = NAMES.slice(0, 6).map((a, i) => { const g = boardFor(i + 1); return { id: `b${i}`, title: ['The Long Hallway', 'Four Corners', 'Pit Stop', 'Ebony Spiral', 'Brass Tacks', 'Two-Step'][i]!, author: a, par: g.par, likes: 120 - i * 17, code: g.code, postId: `t3_b${i}` }; });
+    return json({ status: 'ok', days, topBoards: boards, newBoards: [...boards].reverse() });
+  }
+  if (url.includes('/api/leaderboard')) {
+    const rows = NAMES.map((u, i) => ({ rank: i + 1, username: u, tilts: 5 + Math.floor(i / 3), timeMs: 31_000 + i * 6_500 }));
+    return json({ status: 'ok', rows, me: { rank: 41, username: 'demo_player', tilts: 7, timeMs: 74_000 } });
+  }
+  if (url.includes('/api/')) return json({ status: 'ok', liked: true, likes: 1, boardId: 'b9', postId: 't3_x', par: 6 });
+  return realFetch(input, init);
+};
+
 function App() {
   if (view === 'woods') return <Woods />;
+  if (view === 'tutorial') return <Tutorial onDone={() => {}} onSkip={() => {}} />;
+  if (view === 'hub') return <Hub onPlay={() => {}} onBuild={() => {}} marbles={3100} stats={STATS} />;
+  if (view === 'leaderboard') return <Leaderboard puzzleKey={`d${day}`} username="demo_player" onBack={() => {}} />;
+  if (view === 'stats') return <div style={{ padding: 20 }}><Stats stats={STATS} /></div>;
+  if (view === 'workshop') return <Workshop onBack={() => {}} />;
   const g = boardFor(day);
-  const title = `Tiltyard #${day}`;
+  const title = `Tiltyard #${day + 1}`;
   const subtitle = formatDay(day);
   (window as unknown as { __solution: string }).__solution = g.path;
   if (view === 'play') {
