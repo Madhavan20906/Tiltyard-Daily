@@ -41,7 +41,7 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
     }}>
       {/* Header */}
       <div style={{
-        padding: '14px 16px 10px', flexShrink: 0,
+        padding: '14px 16px 10px', flexShrink: 0, width: '100%', maxWidth: 712, margin: '0 auto',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
@@ -68,7 +68,7 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
         )}
       </div>
 
-      <div className="scroll-y" style={{ flex: 1 }}>
+      <div className="scroll-y" style={{ flex: 1, paddingInline: 'max(0px, calc((100% - 712px) / 2))' }}>
         {/* Stats panel */}
         {showStats && stats && (
           <div style={{ padding: '0 16px 16px' }}>
