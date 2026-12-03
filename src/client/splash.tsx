@@ -36,7 +36,7 @@ function Wordmark({ day, subtitle }: { day?: number; subtitle?: string }) {
         </span>
         {day !== undefined && (
           <span style={{ fontSize: 13, color: 'var(--muted-text)', fontWeight: 600 }}>
-            #{day}
+            #{day + 1}
           </span>
         )}
       </div>

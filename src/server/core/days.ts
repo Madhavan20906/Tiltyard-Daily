@@ -90,12 +90,12 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
 
     let postId = '';
     try {
-      const title = `Tiltyard #${n} · ${weekday} · ${label}`;
+      const title = `Tiltyard #${n + 1} · ${weekday} · ${label}`;
       const post = await reddit.submitCustomPost({
         subredditName: context.subredditName,
         title,
         postData: { kind: 'daily', day: n },
-        textFallback: { text: `Tiltyard #${n} — today's tilt-maze. Open on new Reddit or the app to play.` },
+        textFallback: { text: `Tiltyard #${n + 1} — today's tilt-maze. Open on new Reddit or the app to play.` },
         styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
       });
       postId = post.id;

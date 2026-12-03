@@ -74,7 +74,7 @@ router.get('/init', async (c) => {
           kind: 'daily',
           code: dayRaw['code'],
           par: parseInt(dayRaw['par'] ?? '0', 10),
-          title: `Tiltyard #${n}`,
+          title: `Tiltyard #${n + 1}`,
           subtitle: `${weekday} · ${d.toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`,
           day: n,
           difficulty: label,
@@ -372,7 +372,7 @@ router.post('/share', async (c) => {
       const streakLine = streak >= 2 ? `🔥 ${streak}-day streak` : '';
       const code = dayRaw?.['code'] ?? '';
       const marbleLine = buildMarbleLine(code);
-      text = [`Tiltyard #${n} · ${weekday} · ${label}`, starLine, streakLine, marbleLine]
+      text = [`Tiltyard #${n + 1} · ${weekday} · ${label}`, starLine, streakLine, marbleLine]
         .filter(Boolean).join('\n');
     } else {
       const boardId = key.slice(1);
