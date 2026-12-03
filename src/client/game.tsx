@@ -73,26 +73,23 @@ function App() {
       return;
     }
 
-    try {
-      const r = await completeBoard({ key: puzzle.key, moves, timeMs, undos, hints });
-      if (r.status === 'ok') {
-        setScreen({
-          name: 'result',
-          result: { tilts: r.tilts, timeMs, stars: r.stars, undos, hints, shared: false, rank: r.rank },
-          community: r.community,
-          histogram: r.histogram,
-        });
-      }
-    } catch {
-      // Fallback: show local result
-      const stars = starsFor(tilts, puzzle.par);
+    const r = await completeBoard({ key: puzzle.key, moves, timeMs, undos, hints }).catch(() => null);
+    if (r?.status === 'ok') {
       setScreen({
         name: 'result',
-        result: { tilts, timeMs, stars, undos, hints, shared: false },
-        community: initData?.community ?? { solvers: 0, parHitters: 0, marbles: 0 },
-        histogram: {},
+        result: { tilts: r.tilts, timeMs, stars: r.stars, undos, hints, shared: false, rank: r.rank },
+        community: r.community,
+        histogram: r.histogram,
       });
+      return;
     }
+    // Server error or rejection: still show the player their local result.
+    setScreen({
+      name: 'result',
+      result: { tilts, timeMs, stars: starsFor(tilts, puzzle.par), undos, hints, shared: false },
+      community: initData?.community ?? { solvers: 0, parHitters: 0, marbles: 0 },
+      histogram: {},
+    });
   }, [initData]);
 
   const handleShare = useCallback(async () => {
