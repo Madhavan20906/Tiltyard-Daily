@@ -1,14 +1,22 @@
-import { useState, useCallback, useRef } from 'react';
-import { validatePuzzle, encodePuzzle, type Puzzle } from '../../shared/engine.ts';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { validatePuzzle, encodePuzzle, type Puzzle, type ValidationError } from '../../shared/engine.ts';
 import { publishBoard } from '../lib/api.ts';
 import { Play } from './Play.tsx';
 import { Icon } from '../components/Icon.tsx';
-import { MARBLE_HEX } from '../components/Marble.tsx';
+import { MARBLE_HEX, MARBLE_GLYPHS } from '../components/Marble.tsx';
 
 const HOLE_CHARS = ['a', 'b', 'c', 'd'] as const;
-const MARBLE_COLOURS = ['#E4572E', '#17A8B8', '#F2B705', '#7E52A0'] as const;
-const HOLE_RIM = MARBLE_COLOURS;
+const MARBLE_COLOURS = MARBLE_HEX;
+const HOLE_RIM = MARBLE_HEX;
 const COLOUR_NAMES = ['Vermilion', 'Lagoon', 'Saffron', 'Plum'] as const;
+
+const VALIDATION_HINT: Record<Exclude<ValidationError, null>, string> = {
+  'no-marbles': 'Place a marble and a matching hole to begin.',
+  'too-many-marbles': 'Six marbles at most.',
+  'hole-mismatch': 'Each colour needs as many holes as marbles.',
+  'marble-on-blocked-cell': 'A marble is sitting on a wall, pit or hole.',
+  'overlap': 'Two marbles share a cell.',
+};
 
 type Tool =
   | { type: 'wall' }
@@ -48,6 +56,9 @@ export function Workshop({ onBack }: WorkshopProps) {
   const [title, setTitle] = useState('');
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState<string | null>(null);
+  const painting = useRef(false);
+
+  useEffect(() => { saveDraft(cells, marbleList, size); }, [cells, marbleList, size]);
 
   const puzzle: Puzzle = { w: size, h: size, cells, marbles: marbleList.map((m, id) => ({ id, c: m.c, p: m.p })) };
   const validErr = validatePuzzle(puzzle);
@@ -80,8 +91,7 @@ export function Workshop({ onBack }: WorkshopProps) {
       }
     }
     setSolution(null); setProvenTilts(null);
-    saveDraft(cells, marbleList, size);
-  }, [tool, cells, marbleList, size]);
+  }, [tool, cells]);
 
   const handleTestComplete = useCallback((tilts: number, _t: number, _u: number, _h: number, moves: string) => {
     setSolution(moves); setProvenTilts(tilts); setTesting(false);
@@ -110,8 +120,8 @@ export function Workshop({ onBack }: WorkshopProps) {
 
   const totalSize = Math.min(280, (typeof window !== 'undefined' ? window.innerWidth - 80 : 240));
   const cellPx = Math.floor(totalSize / size);
+  const tooEasy = provenTilts !== null && provenTilts < 3;
   const marbleMap = new Map(marbleList.map(m => [m.p, m.c]));
-  const painting = useRef(false);
   const framePx = Math.max(6, Math.round(cellPx * 0.3));
 
   return (
@@ -175,7 +185,7 @@ export function Workshop({ onBack }: WorkshopProps) {
 
           <PaletteGroup label="Marbles">
             {([0, 1, 2, 3] as const).map(c => (
-              <PaletteTool key={`m${c}`} active={toolMatch(tool, { type: 'marble', c })} onSelect={() => setTool({ type: 'marble', c })} label={COLOUR_NAMES[c]![0]!}>
+              <PaletteTool key={`m${c}`} active={toolMatch(tool, { type: 'marble', c })} onSelect={() => setTool({ type: 'marble', c })} label={COLOUR_NAMES[c]!}>
                 <div style={{
                   width: 14, height: 14, borderRadius: '50%',
                   background: `radial-gradient(circle at 32% 28%, color-mix(in srgb, ${MARBLE_HEX[c]} 45%, white) 0%, ${MARBLE_HEX[c]} 55%, color-mix(in srgb, ${MARBLE_HEX[c]} 55%, black) 100%)`,
@@ -187,7 +197,7 @@ export function Workshop({ onBack }: WorkshopProps) {
 
           <PaletteGroup label="Holes">
             {([0, 1, 2, 3] as const).map(c => (
-              <PaletteTool key={`h${c}`} active={toolMatch(tool, { type: 'hole', c })} onSelect={() => setTool({ type: 'hole', c })} label={HOLE_CHARS[c]!}>
+              <PaletteTool key={`h${c}`} active={toolMatch(tool, { type: 'hole', c })} onSelect={() => setTool({ type: 'hole', c })} label={COLOUR_NAMES[c]!}>
                 <div style={{
                   width: 14, height: 14, borderRadius: '50%',
                   background: '#0D0805',
@@ -237,28 +247,35 @@ export function Workshop({ onBack }: WorkshopProps) {
                       width: cellPx, height: cellPx, borderRadius: 3, cursor: 'crosshair',
                       background:
                         ch === '#'
-                          ? 'linear-gradient(145deg, var(--wood-wall-t), var(--wood-wall-s))'
+                          ? 'linear-gradient(145deg, var(--walnut-300), var(--walnut-700))'
                           : ch === 'x'
                             ? 'radial-gradient(circle at 50% 38%, #24120A 0%, #0A0503 45%, #000 100%)'
                             : holeIdx !== -1
                               ? `radial-gradient(circle, #0d0805 30%, ${HOLE_RIM[holeIdx]}55 100%)`
-                              : 'transparent',
+                              : 'rgba(60,36,18,0.07)',
                       border: holeIdx !== -1 ? `1.5px solid ${HOLE_RIM[holeIdx]}` : 'none',
                       boxShadow:
                         ch === '#'
                           ? 'inset 0 1px 0 rgba(255,240,210,0.25), 0 2px 3px rgba(20,10,4,0.4)'
                           : ch === 'x'
                             ? 'inset 0 3px 8px rgba(0,0,0,0.95), inset 0 0 0 1px rgba(217,84,47,0.4)'
-                            : 'none',
+                            : 'inset 0 0 0 1px rgba(60,36,18,0.14)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                     }}
                   >
+                    {holeIdx !== -1 && (
+                      <span aria-hidden="true" style={{ fontSize: cellPx * 0.3, color: HOLE_RIM[holeIdx], pointerEvents: 'none' }}>
+                        {MARBLE_GLYPHS[holeIdx]}
+                      </span>
+                    )}
                     {marbleC !== undefined && (
                       <div style={{
                         width: cellPx * 0.65, height: cellPx * 0.65, borderRadius: '50%', pointerEvents: 'none',
                         background: `radial-gradient(circle at 32% 28%, color-mix(in srgb, ${MARBLE_COLOURS[marbleC]!} 45%, white) 0%, ${MARBLE_COLOURS[marbleC]!} 55%, color-mix(in srgb, ${MARBLE_COLOURS[marbleC]!} 55%, black) 100%)`,
                         boxShadow: `0 ${cellPx * 0.06}px ${cellPx * 0.15}px rgba(0,0,0,0.55)`,
-                      }} />
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontSize: cellPx * 0.26, color: 'rgba(255,255,255,0.8)',
+                      }}>{MARBLE_GLYPHS[marbleC]}</div>
                     )}
                   </div>
                 );
@@ -282,7 +299,7 @@ export function Workshop({ onBack }: WorkshopProps) {
             </span>
           );
         })}
-        {validErr && <span style={{ fontSize: 11, color: 'var(--danger-ember)' }}>{validErr}</span>}
+        {validErr && <span role="status" style={{ fontSize: 12, color: 'var(--muted-text)' }}>{VALIDATION_HINT[validErr]}</span>}
       </div>
 
       {/* ── Footer ── */}
@@ -303,8 +320,13 @@ export function Workshop({ onBack }: WorkshopProps) {
         ) : (
           <>
             <div className="badge badge-brass" style={{ alignSelf: 'center', padding: '4px 14px', fontSize: 13 }}>
-              Proven in {provenTilts} tilts ✓
+              Proven in {provenTilts} {provenTilts === 1 ? 'tilt' : 'tilts'} ✓
             </div>
+            {tooEasy && (
+              <div role="status" style={{ fontSize: 12, textAlign: 'center', color: 'var(--muted-text)' }}>
+                Too easy to publish: boards need a par of at least 3. Add walls or pits.
+              </div>
+            )}
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
@@ -328,7 +350,7 @@ export function Workshop({ onBack }: WorkshopProps) {
             <button
               onClick={handlePublish}
               className="btn btn-brass"
-              disabled={publishing || title.trim().length < 3}
+              disabled={publishing || tooEasy || title.trim().length < 3}
               style={{ width: '100%', minHeight: 48 }}
             >
               {publishing ? 'Publishing…' : 'Publish'}
