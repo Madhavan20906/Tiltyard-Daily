@@ -19,6 +19,7 @@ A new board posts every day at 00:00 UTC, generated fresh by a custom determinis
 - **The Workshop**: Any player can build their own board in an in-app editor — but you must beat your own board first to publish. The server verifies the solution, computes the true optimal par with the solver, and publishes the board as a Reddit post from your account. Meritocracy: you can't publish a board you haven't solved.
 - **Community Pick**: Every day at rollover, the most-liked new community board is featured on the next daily post as a bonus round, credited to its architect, who receives "Architect" flair. Reddit upvotes + in-app likes curate them.
 - **Marble Jar**: Every solve today drops a marble into a shared jar shown live on the post in the feed. It fills in real time (via Devvit Realtime) as people solve — collective joy visible without even opening the game.
+- **Live solve ticker**: Right on the feed card, "u/name just sank it in 7 tilts" appears as people solve, with today's solver count and the share who hit par.
 - **Leaderboard & Histogram**: See how you rank against all solvers, the distribution of tilt counts across the community, and "first to sink today: u/name."
 - **Spoiler-free share**: One tap posts a comment with stars, tilts vs par, streak, and marble emojis — never the solution path.
 - **Streak flair**: Your Tiltyard daily streak appears as subreddit flair. Mods can disable via settings.
