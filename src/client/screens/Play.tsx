@@ -21,11 +21,12 @@ type PlayProps = {
   onBack: () => void;
   onLeaderboard?: () => void;
   onHowTo?: () => void;
+  banner?: React.ReactNode;
 };
 
 type PlayStatus = 'playing' | 'animating' | 'failed' | 'won';
 
-export function Play({ puzzle, par, title, subtitle, day, existingResult, onComplete, onBack, onLeaderboard, onHowTo }: PlayProps) {
+export function Play({ puzzle, par, title, subtitle, day, existingResult, onComplete, onBack, onLeaderboard, onHowTo, banner }: PlayProps) {
   const holes = useMemo(() => holeIndexMap(puzzle), [puzzle]);
   const wood = woodForDay(day);
   const [status, setStatus] = useState<PlayStatus>('playing');
@@ -194,6 +195,8 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
           Practice round · your score stands at {existingResult.tilts} tilts
         </div>
       )}
+
+      {banner}
 
       <Confetti active={status === 'won'} />
 
