@@ -155,6 +155,7 @@ export type RealtimeMsg = {
   tilts: number;
   stars: number;
   solvers: number;
+  marbles: number;
 };
 
 export type TiltyardPostData = {

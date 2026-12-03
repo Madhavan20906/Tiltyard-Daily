@@ -283,7 +283,7 @@ router.post('/complete', async (c) => {
     const metaRaw = await redis.hGetAll(K.meta(key));
     const community = parseCommunityStats(metaRaw ?? {});
     try {
-      await realtime.send(`tiltyard_${key}`, { u: username, tilts, stars, solvers: community.solvers });
+      await realtime.send(`tiltyard_${key}`, { u: username, tilts, stars, solvers: community.solvers, marbles: community.marbles });
     } catch { /* non-fatal */ }
 
     const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
