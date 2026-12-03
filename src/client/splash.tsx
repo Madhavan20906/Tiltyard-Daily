@@ -17,8 +17,9 @@ const CARD: React.CSSProperties = {
   padding: '14px 16px',
   display: 'flex',
   flexDirection: 'column',
+  justifyContent: 'space-between',
   gap: 12,
-  maxHeight: 512,
+  height: '100dvh',
   overflow: 'hidden',
   background: 'radial-gradient(ellipse 100% 80% at 50% 60%, var(--felt-600) 0%, var(--felt-900) 100%)',
 };
@@ -75,12 +76,15 @@ function Splash() {
   const [loading, setLoading] = useState(true);
   const [marbles, setMarbles] = useState(0);
   const [countdown, setCountdown] = useState(0);
+  const [solvers, setSolvers] = useState(0);
+  const [lastSolve, setLastSolve] = useState<RealtimeMsg | null>(null);
 
   useEffect(() => {
     initPost().then(r => {
       if (r.status === 'ok') {
         setData(r);
         setMarbles(r.community?.marbles ?? 0);
+        setSolvers(r.community?.solvers ?? 0);
         setCountdown(r.msUntilNext);
       }
       setLoading(false);
@@ -95,7 +99,9 @@ function Splash() {
 
   const realtimeChannel = data?.puzzle ? `tiltyard_${data.puzzle.key}` : '';
   useRealtime(realtimeChannel, (msg: RealtimeMsg) => {
-    setMarbles(msg.solvers);
+    setMarbles(m => msg.marbles ?? m);
+    setSolvers(msg.solvers);
+    setLastSolve(msg);
   });
 
   const handlePlay = (e: React.MouseEvent) => {
@@ -174,45 +180,71 @@ function Splash() {
 
   // Daily post (default)
   const pips = puzzle.pips ?? DIFFICULTY_PIPS[puzzle.difficulty ?? ''] ?? 1;
-  const hasResult = !!result;
   const streak = stats?.streak ?? 0;
+  const parPct = solvers > 0 ? Math.round(((data.community?.parHitters ?? 0) / solvers) * 100) : null;
+  const thumb = Math.max(120, Math.min(220, Math.floor(window.innerHeight * 0.42), Math.floor((window.innerWidth - 32) * 0.48)));
 
   return (
     <div style={CARD}>
       <Wordmark {...(puzzle.day !== undefined ? { day: puzzle.day } : {})} {...(puzzle.subtitle !== undefined ? { subtitle: puzzle.subtitle } : {})} />
 
-      {/* Board preview card */}
       <div style={{
+        flex: 1, minHeight: 0,
         background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
-        borderRadius: 'var(--r-btn)', padding: '12px 14px',
-        boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14)',
-        display: 'flex', gap: 14, alignItems: 'center',
+        borderRadius: 'var(--r-btn)', padding: 14,
+        boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14), inset 0 0 0 1px rgba(201,151,63,0.18)',
+        display: 'flex', gap: 16, alignItems: 'center', justifyContent: 'center',
       }}>
-        <BoardThumb code={puzzle.code} size={96} day={puzzle.day} />
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <BoardThumb code={puzzle.code} size={thumb} day={puzzle.day} />
+        <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <Pips count={7} filled={pips} label={puzzle.difficulty ?? ''} />
-          <div style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>par {puzzle.par}</div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 30, lineHeight: 1, color: 'var(--brass-100)' }}>{puzzle.par}</span>
+            <span style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>tilts to par</span>
+          </div>
           <Jar count={marbles} />
+          {solvers > 0 && (
+            <div style={{ fontSize: 12, color: 'var(--walnut-300)', lineHeight: 1.4 }}>
+              <strong style={{ color: 'var(--cream-text)' }}>{solvers.toLocaleString()}</strong> solved
+              {parPct !== null && <> · <strong style={{ color: 'var(--brass-300)' }}>{parPct}%</strong> hit par</>}
+            </div>
+          )}
         </div>
       </div>
 
-      <StreakBadge streak={streak} />
+      <div aria-live="polite" style={{ minHeight: 18, textAlign: 'center', fontSize: 12, color: 'var(--muted-text)' }}>
+        {lastSolve ? (
+          <span key={lastSolve.u + lastSolve.solvers} className="overlay-in">
+            u/{lastSolve.u} just sank it in <strong style={{ color: 'var(--brass-300)' }}>{lastSolve.tilts}</strong> tilts
+          </span>
+        ) : data.community?.first ? (
+          <span>First to sink today: u/{data.community.first}</span>
+        ) : (
+          <span>Be the first to sink today's board</span>
+        )}
+      </div>
 
-      {/* CTA */}
-      {hasResult ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      {result ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
             <Stars count={result.stars} size={18} />
             <span style={{ fontSize: 14, color: 'var(--cream-text)', fontFamily: 'var(--font-display)', fontWeight: 700 }}>{result.tilts} tilts</span>
+            <StreakBadge streak={streak} />
           </div>
           <button onClick={handlePlay} className="btn btn-ghost" style={{ width: '100%' }}>
-            Practice · Next in {formatCountdown(countdown)}
+            Practice · next board in {formatCountdown(countdown)}
           </button>
         </div>
       ) : (
-        <button onClick={handlePlay} className="btn btn-brass" style={{ width: '100%', minHeight: 50, fontSize: 16 }}>
-          {!data.seenTutorial ? 'Play · 20-sec tutorial' : 'Play'}
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <button onClick={handlePlay} className="btn btn-brass" style={{ width: '100%', minHeight: 52, fontSize: 17 }}>
+            {!data.seenTutorial ? 'Play · 20-second tutorial' : "Play today's board"}
+          </button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 11, color: 'var(--muted-text)' }}>
+            <StreakBadge streak={streak} />
+            <span>New board in {formatCountdown(countdown)}</span>
+          </div>
+        </div>
       )}
     </div>
   );
