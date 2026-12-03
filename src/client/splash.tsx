@@ -128,26 +128,35 @@ function Splash() {
 
   const { puzzle, result, stats } = data;
 
+  const thumb = Math.max(120, Math.min(220, Math.floor(window.innerHeight * 0.42), Math.floor((window.innerWidth - 32) * 0.48)));
+  const hero: React.CSSProperties = {
+    flex: 1, minHeight: 0,
+    background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
+    borderRadius: 'var(--r-btn)', padding: 14,
+    boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14), inset 0 0 0 1px rgba(201,151,63,0.18)',
+    display: 'flex', gap: 16, alignItems: 'center', justifyContent: 'center',
+  };
+  const eyebrow: React.CSSProperties = { fontSize: 11, color: 'var(--walnut-300)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' };
+  const heading: React.CSSProperties = { fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 22, lineHeight: 1.15, color: 'var(--brass-100)' };
+
   // Hub post
   if (data.postKind === 'hub') {
     return (
       <div style={CARD}>
-        <Wordmark />
-        <div style={{
-          background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
-          borderRadius: 'var(--r-btn)', padding: 12,
-          boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14)',
-          display: 'flex', gap: 12, alignItems: 'center',
-        }}>
-          <BoardThumb code={puzzle.code} size={72} day={puzzle.day} />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 11, color: 'var(--walnut-300)', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Today's board</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--brass-100)' }}>{puzzle.title}</div>
+        <Wordmark subtitle="The Yard" />
+        <div style={hero}>
+          <BoardThumb code={puzzle.code} size={thumb} day={puzzle.day} />
+          <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={eyebrow}>Today's board</div>
+            <div style={heading}>{puzzle.title}</div>
+            <div style={{ fontSize: 12, color: 'var(--walnut-300)', lineHeight: 1.45 }}>
+              Every past daily, the best community boards, and a workshop to build your own.
+            </div>
+            <Jar count={marbles} />
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={handlePlay} className="btn btn-brass" style={{ flex: 1 }}>Play</button>
-          <button onClick={handlePlay} className="btn btn-ghost" style={{ flex: 1 }}>Build a board</button>
+          <button onClick={handlePlay} className="btn btn-brass" style={{ flex: 1, minHeight: 52 }}>Enter the Yard</button>
         </div>
       </div>
     );
@@ -157,23 +166,25 @@ function Splash() {
   if (data.postKind === 'board') {
     return (
       <div style={CARD}>
-        <div style={{
-          background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
-          borderRadius: 'var(--r-btn)', padding: 12,
-          boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14)',
-          display: 'flex', gap: 12, alignItems: 'center',
-        }}>
-          <BoardThumb code={puzzle.code} size={72} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--brass-100)' }}>{puzzle.title}</div>
-            <div style={{ fontSize: 12, color: 'var(--walnut-300)', marginTop: 2 }}>{puzzle.subtitle} · par {puzzle.par}</div>
-            <div style={{ fontSize: 12, color: 'var(--walnut-300)', marginTop: 1 }}>
-              <span style={{ color: 'var(--brass-300)' }}>{'♥ '}</span>{puzzle.likes ?? 0} likes
+        <Wordmark subtitle="Community board" />
+        <div style={hero}>
+          <BoardThumb code={puzzle.code} size={thumb} />
+          <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={heading}>{puzzle.title}</div>
+            <div style={{ fontSize: 13, color: 'var(--walnut-300)' }}>{puzzle.subtitle}</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 30, lineHeight: 1, color: 'var(--brass-100)' }}>{puzzle.par}</span>
+              <span style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>tilts to par</span>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--walnut-300)' }}>
+              <span aria-hidden="true" style={{ color: 'var(--brass-300)' }}>♥ </span>{puzzle.likes ?? 0} likes
             </div>
           </div>
         </div>
-        <button onClick={handlePlay} className="btn btn-brass" style={{ width: '100%' }}>Play this board</button>
-        <button onClick={handlePlay} className="btn btn-ghost" style={{ width: '100%', fontSize: 13 }}>Build your own</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button onClick={handlePlay} className="btn btn-brass" style={{ flex: 2, minHeight: 52 }}>Play this board</button>
+          <button onClick={handlePlay} className="btn btn-ghost" style={{ flex: 1, minHeight: 52 }}>Build yours</button>
+        </div>
       </div>
     );
   }
@@ -182,19 +193,12 @@ function Splash() {
   const pips = puzzle.pips ?? DIFFICULTY_PIPS[puzzle.difficulty ?? ''] ?? 1;
   const streak = stats?.streak ?? 0;
   const parPct = solvers > 0 ? Math.round(((data.community?.parHitters ?? 0) / solvers) * 100) : null;
-  const thumb = Math.max(120, Math.min(220, Math.floor(window.innerHeight * 0.42), Math.floor((window.innerWidth - 32) * 0.48)));
 
   return (
     <div style={CARD}>
       <Wordmark {...(puzzle.day !== undefined ? { day: puzzle.day } : {})} {...(puzzle.subtitle !== undefined ? { subtitle: puzzle.subtitle } : {})} />
 
-      <div style={{
-        flex: 1, minHeight: 0,
-        background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
-        borderRadius: 'var(--r-btn)', padding: 14,
-        boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14), inset 0 0 0 1px rgba(201,151,63,0.18)',
-        display: 'flex', gap: 16, alignItems: 'center', justifyContent: 'center',
-      }}>
+      <div style={hero}>
         <BoardThumb code={puzzle.code} size={thumb} day={puzzle.day} />
         <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <Pips count={7} filled={pips} label={puzzle.difficulty ?? ''} />
