@@ -13,8 +13,8 @@
 - Swipe up → marble plops into hole, satisfying plop sound
 - Caption: "Swipe to tilt. Everything rolls."
 
-## 15–35s — Today's board (Thursday Tricky)
-- Full board loads with 3 marbles
+## 15–35s — Today's board (Saturday Devious on Dec 5)
+- Full board loads with 4 marbles
 - Two swipes — marbles roll together, near-miss with pit
 - Accidental pit fall — board shakes, "Lost a marble" overlay
 - Tap **Undo** — marble pops back
@@ -23,10 +23,10 @@
 - Caption: "Hit par. Clean solve."
 
 ## 35–45s — Result card + share
-- Result card: stars, "7 tilts (par 7)", histogram bar
-- "You're among the 23% who hit par · #14 of 312 today"
+- Result card: your real stars, tilts vs par, histogram bar
+- Your real rank and par percentage (never stage fake numbers)
 - Tap **Share to comments** → comment posts instantly
-- Show comment in thread: ⭐⭐⭐ 7 tilts · 🔥 4-day streak · 🟠🔵🟡 all home
+- Show your real comment in the thread
 - Caption: "Spoiler-free share."
 
 ## 45–55s — Workshop
@@ -50,4 +50,4 @@
 - Trim dead time between swipes
 - Add captions as simple white text on a dark band
 - Use the in-game synthesized sounds (no royalty issues)
-- Export at 1080p portrait, upload to YouTube as unlisted → paste link in Devpost
+- Export at 1080p portrait, upload to YouTube as **Public** (the rules require publicly visible) → paste link in Devpost
