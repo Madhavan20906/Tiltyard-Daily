@@ -56,8 +56,9 @@ router.get('/init', async (c) => {
     let puzzle: PuzzleView | undefined;
     let todayPostId: string | undefined;
 
-    if (kind === 'daily') {
-      const n = dayN ?? today;
+    // The hub shows today's board and its live jar, so it loads today's daily too.
+    if (kind === 'daily' || kind === 'hub') {
+      const n = kind === 'hub' ? today : dayN ?? today;
       let dayRaw: Record<string, string> | null = await redis.hGetAll(K.day(n));
       if (!dayRaw?.['code']) {
         const created = await ensureDaily(n);
