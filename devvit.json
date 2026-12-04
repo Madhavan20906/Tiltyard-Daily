@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "tiltyard",
+  "name": "tiltyarddaily",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -104,6 +104,6 @@
     "icon": "assets/icon.png"
   },
   "dev": {
-    "subreddit": "tiltyard_dev"
+    "subreddit": "tiltyarddaily_dev"
   }
 }

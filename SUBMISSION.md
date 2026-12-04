@@ -40,9 +40,9 @@ The board looks like a crafted wooden object — walnut frame, maple playfield w
 - **Server-side verification**: Every submitted solution verified via `replay()` — the client tilt count is never trusted
 
 **Links:**  
-- App listing: `developers.reddit.com/apps/tiltyard` (after upload)
-- Demo subreddit: `reddit.com/r/tiltyard_dev` (public, <200 members)
-- Demo post: [pinned post on r/tiltyard_dev]
+- App listing: https://developers.reddit.com/apps/tiltyarddaily
+- Demo subreddit: https://www.reddit.com/r/tiltyarddaily_dev
+- Demo post: [pinned post on r/tiltyarddaily_dev]
 - GitHub: https://github.com/Madhavan20906/Tiltyard
 - Demo video: [YouTube link, <60 seconds]
 

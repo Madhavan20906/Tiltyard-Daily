@@ -40,7 +40,7 @@
 ## 55–60s — Title card
 - Static frame: Tiltyard wordmark on felt background, one marble, one hole
 - Caption: **"Tiltyard — a new board every day."**
-- Sub-caption: **"r/tiltyard_dev"**
+- Sub-caption: **"r/tiltyarddaily_dev"**
 
 ---
 
