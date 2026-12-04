@@ -5,12 +5,16 @@ type HistogramProps = {
 };
 
 export function Histogram({ data, myTilts, par }: HistogramProps) {
-  const entries = Object.entries(data)
-    .map(([k, v]) => ({ tilts: parseInt(k, 10), count: v }))
-    .filter(e => !isNaN(e.tilts))
-    .sort((a, b) => a.tilts - b.tilts);
-
-  if (entries.length === 0) return null;
+  const counts = new Map(Object.entries(data)
+    .map(([k, v]) => [parseInt(k, 10), v] as const)
+    .filter(([t]) => !isNaN(t)));
+  if (counts.size === 0) return null;
+  // Show empty columns from par to par+4 so a day with few solvers still reads as a chart, not one solid block.
+  const lo = Math.min(par, ...counts.keys());
+  const hi = Math.min(Math.max(par + 4, ...counts.keys()), lo + 15);
+  const entries: Array<{ tilts: number; count: number }> = [];
+  for (let t = lo; t <= hi; t++) entries.push({ tilts: t, count: counts.get(t) ?? 0 });
+  for (const [t, c] of [...counts].sort((a, b) => a[0] - b[0])) if (t > hi) entries.push({ tilts: t, count: c });
   const max = Math.max(...entries.map(e => e.count), 1);
 
   return (
@@ -25,7 +29,7 @@ export function Histogram({ data, myTilts, par }: HistogramProps) {
         {entries.map(e => {
           const isMe = e.tilts === myTilts;
           const isPar = e.tilts <= par;
-          const h = Math.max(4, (e.count / max) * 48);
+          const h = e.count === 0 ? 2 : Math.max(4, (e.count / max) * 48);
           return (
             <div
               key={e.tilts}
