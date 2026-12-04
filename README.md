@@ -35,7 +35,7 @@ Tiltyard #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16 see t
 
 ## Community features
 
-- **The Workshop**: Build your own board in an in-app editor. You must beat your own board first ("proven" boards only, like Mario Maker). The server verifies your solution, finds the true optimal par, and publishes the board as a Reddit post from your account.
+- **The Workshop**: Build your own board in an in-app editor. You must beat your own board first ("proven" boards only, like Mario Maker). The server verifies your solution, finds the true optimal par, and publishes the board as its own Reddit post credited to you (title and card name you as the architect).
 - **Community Pick**: Every day at rollover, the most-liked new community board is featured on the next daily post as a bonus round. The architect receives "Architect" flair.
 - **Marble Jar**: Every solve today drops a marble into a shared jar shown live on the post in the feed, filling as the community solves.
 - **Live solve ticker**: The feed card announces solves as they happen ("u/name just sank it in 7 tilts") alongside today's solver count and par rate, without opening the game.
@@ -64,7 +64,7 @@ Tiltyard #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16 see t
 
 ## Tech
 
-- **Platform**: Devvit Web (Interactive Posts, Redis, Scheduler, Realtime, user-run posts/comments, flair, settings, menu actions)
+- **Platform**: Devvit Web (Interactive Posts, Redis, Scheduler, Realtime, posts and comments, flair, settings, menu actions)
 - **Stack**: React 19, TypeScript, Tailwind 4, Hono server, Vite 8
 - **Redis schema**: See `src/server/core/store.ts` for full key schema
 - **Engine**: Pure-function tilt physics in `src/shared/engine.ts` — deterministic, fully tested

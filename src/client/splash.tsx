@@ -182,8 +182,7 @@ function Splash() {
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={handlePlay} className="btn btn-brass" style={{ flex: 2, minHeight: 52 }}>Play this board</button>
-          <button onClick={handlePlay} className="btn btn-ghost" style={{ flex: 1, minHeight: 52 }}>Build yours</button>
+          <button onClick={handlePlay} className="btn btn-brass" style={{ flex: 1, minHeight: 52 }}>Play this board</button>
         </div>
       </div>
     );

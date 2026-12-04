@@ -118,7 +118,8 @@ export function Workshop({ onBack }: WorkshopProps) {
     return <Play puzzle={puzzle} par={999} title="Test your board" onComplete={handleTestComplete} onBack={() => setTesting(false)} />;
   }
 
-  const totalSize = Math.min(280, (typeof window !== 'undefined' ? window.innerWidth - 80 : 240));
+  // Leave room for the 66px palette, 16px padding and the frame (up to ~30px) so the board never clips on phones.
+  const totalSize = Math.min(280, (typeof window !== 'undefined' ? window.innerWidth - 66 - 16 - 30 - 8 : 240));
   const cellPx = Math.floor(totalSize / size);
   const tooEasy = provenTilts !== null && provenTilts < 3;
   const marbleMap = new Map(marbleList.map(m => [m.p, m.c]));
@@ -165,7 +166,7 @@ export function Workshop({ onBack }: WorkshopProps) {
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0 }}>
         {/* ── Tool palette ── */}
         <div style={{
-          width: 66, flexShrink: 0, overflowY: 'auto',
+          width: 66, flexShrink: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'thin',
           padding: '8px 5px',
           display: 'flex', flexDirection: 'column', gap: 2,
           background: 'linear-gradient(180deg, var(--walnut-900) 0%, rgba(20,10,4,0.95) 100%)',
