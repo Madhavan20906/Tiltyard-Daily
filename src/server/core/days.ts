@@ -33,6 +33,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
     const gen = generate(spec, seed, 2000);
     if (!gen) {
       console.error('[tiltyard] generate failed for day', n);
+      await redis.hDel(K.day(n), ['createdAt']); // release the lock so the hourly safety run retries
       return null;
     }
 
@@ -101,6 +102,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
       postId = post.id;
     } catch (err) {
       console.error('[tiltyard] post submit error', err);
+      await redis.hDel(K.day(n), ['createdAt']); // release the lock so the hourly safety run retries
       return null;
     }
 
