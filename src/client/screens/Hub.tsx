@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { navigateToPost } from '@devvit/web/client';
+import { navigateToPost, showToast } from '@devvit/web/client';
 import type { HubResponse, UserStats } from '../../shared/api.ts';
 import { getHub, likeBoard } from '../lib/api.ts';
 import { BoardThumb } from '../components/BoardThumb.tsx';
@@ -26,6 +26,7 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
   const handleLike = async (id: string) => {
     try {
       const r = await likeBoard(id);
+      if (r.status === 'error') { showToast(r.message ?? "Couldn't like that board"); return; }
       setLikedIds(s => { const n = new Set(s); if (r.liked) n.add(id); else n.delete(id); return n; });
       setLikeCounts(c => ({ ...c, [id]: r.likes }));
     } catch { /* ignore */ }

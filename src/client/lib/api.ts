@@ -37,7 +37,7 @@ export async function publishBoard(req: PublishRequest): Promise<PublishResponse
   return post('/api/board/publish', req);
 }
 
-export async function likeBoard(id: string): Promise<{ liked: boolean; likes: number }> {
+export async function likeBoard(id: string): Promise<{ liked: boolean; likes: number; status?: string; message?: string }> {
   return post('/api/board/like', { id });
 }
 
