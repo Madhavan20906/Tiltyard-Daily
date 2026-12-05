@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { context, redis, reddit } from '@devvit/web/server';
 import { dayNumberFor } from '../../shared/daily.ts';
 import { ensureDaily } from '../core/days.ts';
+import { recountParHitters } from '../core/boards.ts';
 import { K } from '../core/store.ts';
 
 const router = new Hono();
@@ -82,6 +83,15 @@ router.post('/unfeature', async (c) => {
   } catch (err) {
     console.error('[tiltyard] menu/unfeature error', err);
     return c.json({ showToast: 'Error removing board' });
+  }
+});
+
+router.post('/recount', async (c) => {
+  try {
+    return c.json({ showToast: `Recounted. ${await recountParHitters()}` });
+  } catch (err) {
+    console.error('[tiltyard] menu/recount error', err);
+    return c.json({ showToast: `Recount failed: ${String(err).slice(0, 80)}` });
   }
 });
 

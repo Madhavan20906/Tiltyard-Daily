@@ -59,6 +59,13 @@
         "postFilter": "currentApp",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/unfeature"
+      },
+      {
+        "label": "Tiltyard: recount stats",
+        "description": "Rebuild hit-par counts from stored results",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/recount"
       }
     ]
   },

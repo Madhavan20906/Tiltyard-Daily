@@ -156,7 +156,7 @@ export async function getHubData(username?: string): Promise<HubResponse> {
 }
 
 // Rebuilds "hit par" counts from stored results, so counts made before hinted solves were excluded get corrected.
-async function recountParHitters(): Promise<void> {
+export async function recountParHitters(): Promise<string> {
   const today = dayNumberFor(Date.now());
   const keys: Array<{ key: string; par: number }> = [];
   for (let n = Math.max(0, today - 13); n <= today; n++) {
@@ -167,15 +167,19 @@ async function recountParHitters(): Promise<void> {
     const par = await redis.hGet(K.board(b.member), 'par');
     if (par) keys.push({ key: `b${b.member}`, par: parseInt(par, 10) });
   }
+  let summary = `no results for today (d${today})`;
   for (const { key, par } of keys) {
-    const results = Object.values((await redis.hGetAll(K.res(key))) ?? {});
+    const results = Object.values((await redis.hGetAll(K.res(key))) ?? {}).flatMap(raw => {
+      try { return [JSON.parse(raw) as { tilts: number; hints?: number }]; } catch { return []; }
+    });
     if (results.length === 0) continue;
-    const hitters = results.filter(raw => {
-      const r = JSON.parse(raw) as { tilts: number; hints?: number };
-      return r.tilts <= par && !r.hints;
-    }).length;
+    const hitters = results.filter(r => r.tilts <= par && !r.hints).length;
     await redis.hSet(K.meta(key), { parHitters: String(hitters) });
+    if (key === `d${today}`) {
+      summary = `#${today + 1}: ${results.length} solved, hints [${results.map(r => r.hints ?? 0).join(', ')}], hit par ${hitters}`;
+    }
   }
+  return summary;
 }
 
 /** Runs the recount once per install: the first request after deploy claims the flag. */
