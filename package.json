@@ -10,7 +10,7 @@
     "build": "vite build",
     "dev": "devvit playtest",
     "lab": "vite --config vite.lab.config.ts --open /src/client/lab.html",
-    "deploy": "npm run test:types && eslint src && devvit upload",
+    "deploy": "npm run test:types && eslint src && npm run build && devvit upload",
     "test:types": "tsc -p tsconfig.client.json && tsc -p tsconfig.server.json",
     "test:unit": "tsx --test \"src/**/*.test.ts\"",
     "lint": "eslint src",
