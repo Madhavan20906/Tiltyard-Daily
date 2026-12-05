@@ -69,7 +69,7 @@ export function Workshop({ onBack }: WorkshopProps) {
   marbleList.forEach(m => { if (m.c < 4) marbleCounts[m.c]!++; });
   for (const ch of cells) { const idx = HOLE_CHARS.indexOf(ch as typeof HOLE_CHARS[number]); if (idx !== -1) holeCounts[idx]!++; }
 
-  const handleSizeChange = (n: number) => { setSize(n); setCells(emptyGrid(n)); setMarbleList([]); setSolution(null); setProvenTilts(null); };
+  const handleSizeChange = (n: number) => { setSize(n); setCells(emptyGrid(n)); setMarbleList([]); setSolution(null); setProvenTilts(null); setPublishResult(null); };
 
   const paintCell = useCallback((i: number) => {
     const ch = cells[i] ?? '.';
@@ -90,7 +90,7 @@ export function Workshop({ onBack }: WorkshopProps) {
         setMarbleList(m => [...m.filter(mb => mb.p !== i), { c: tool.c, p: i }]);
       }
     }
-    setSolution(null); setProvenTilts(null);
+    setSolution(null); setProvenTilts(null); setPublishResult(null);
   }, [tool, cells]);
 
   const handleTestComplete = useCallback((tilts: number, _t: number, _u: number, _h: number, moves: string) => {
@@ -107,6 +107,8 @@ export function Workshop({ onBack }: WorkshopProps) {
           ? `Published · par ${r.par} (solver found a faster line!)`
           : `Published · par ${r.par}`;
         setPublishResult(msg);
+        // Lock Publish until the board changes and is proven again, so it can't be posted twice.
+        setSolution(null); setProvenTilts(null);
       } else {
         setPublishResult('Error: ' + r.message);
       }
@@ -115,7 +117,7 @@ export function Workshop({ onBack }: WorkshopProps) {
   };
 
   if (testing) {
-    return <Play puzzle={puzzle} par={999} title="Test your board" onComplete={handleTestComplete} onBack={() => setTesting(false)} />;
+    return <Play puzzle={puzzle} title="Test your board" onComplete={handleTestComplete} onBack={() => setTesting(false)} />;
   }
 
   // Leave room for the 66px palette, 16px padding and the frame (up to ~30px) so the board never clips on phones.

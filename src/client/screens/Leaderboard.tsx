@@ -161,6 +161,12 @@ export function Leaderboard({ puzzleKey, username, onBack }: LeaderboardProps) {
           </div>
         )}
 
+        {!loading && rows.some(r => r.hinted) && (
+          <p style={{ margin: '0 16px 8px', fontSize: 12, color: 'var(--muted-text)', textAlign: 'center' }}>
+            Fewest tilts, then fastest time. 💡 used hints and ranks after every unhinted solve.
+          </p>
+        )}
+
         {!loading && rows.map(row => (
           <LeaderboardRow
             key={row.username}

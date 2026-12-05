@@ -12,7 +12,7 @@ import { woodForDay, WOOD_LABEL } from '../lib/wood.ts';
 
 type PlayProps = {
   puzzle: Puzzle;
-  par: number;
+  par?: number; // omitted while test-playing an unproven Workshop board
   title: string;
   subtitle?: string;
   day?: number;
@@ -159,7 +159,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     setMuted(next);
   }, [muted]);
 
-  const over = tiltCount > par;
+  const over = par !== undefined && tiltCount > par;
 
   return (
     <div className="play-screen">
@@ -176,9 +176,9 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
           </div>
         </div>
 
-        <div className={`par-pill ${over ? 'par-pill-over' : 'par-pill-ok'}`} aria-label={`${tiltCount} tilts, par ${par}`}>
+        <div className={`par-pill ${over ? 'par-pill-over' : 'par-pill-ok'}`} aria-label={par !== undefined ? `${tiltCount} tilts, par ${par}` : `${tiltCount} tilts`}>
           <span style={{ fontSize: 17 }}>{tiltCount}</span>
-          <span style={{ fontSize: 11, opacity: 0.75, fontFamily: 'var(--font-ui)', fontWeight: 600 }}>&nbsp;/ {par}</span>
+          {par !== undefined && <span style={{ fontSize: 11, opacity: 0.75, fontFamily: 'var(--font-ui)', fontWeight: 600 }}>&nbsp;/ {par}</span>}
         </div>
 
         <button onClick={toggleMute} className="icon-btn" aria-label={muted ? 'Unmute' : 'Mute'} aria-pressed={muted}>
