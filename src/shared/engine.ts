@@ -258,8 +258,8 @@ export function validatePuzzle(pz: Puzzle): ValidationError {
     if (marbleCounts[c] !== holeCounts[c]) return 'hole-mismatch';
   }
 
-  // Check marbles not on blocked cells
-  const blocked = new Set<string>(['#', 'x']);
+  // Marbles start on plain floor: not on a wall, pit or hole
+  const blocked = new Set<string>(['#', 'x', ...HOLE_CHARS]);
   for (const m of pz.marbles) {
     const ch = pz.cells[m.p];
     if (ch === undefined) return 'marble-on-blocked-cell';

@@ -77,6 +77,10 @@ describe('engine', () => {
     assert.equal(validatePuzzle(p), 'hole-mismatch');
   });
 
+  it('validatePuzzle rejects a marble starting on a hole', () => {
+    assert.equal(validatePuzzle(pz(3, 3, 'a........', [[0, 0]])), 'marble-on-blocked-cell');
+  });
+
   it('solver finds optimal solution', () => {
     const puzzle = decodePuzzle('5x5|.........a...............|0:20');
     const result = solve(puzzle);

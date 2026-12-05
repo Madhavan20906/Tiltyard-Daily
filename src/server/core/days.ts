@@ -1,7 +1,7 @@
 import { context, redis, reddit, settings } from '@devvit/web/server';
 import { generate } from '../../shared/generator.ts';
 import { specForDay, seedForDay, labelForDay, WEEKDAY_NAMES, dateForDay } from '../../shared/daily.ts';
-import { K, parseUserStats } from './store.ts';
+import { K, liveStreak, parseUserStats } from './store.ts';
 import { setStreakFlair } from './flair.ts';
 
 export type DayData = {
@@ -20,11 +20,15 @@ export type DayData = {
 };
 
 export async function ensureDaily(n: number): Promise<DayData | null> {
-  const locked = await redis.hSetNX(K.day(n), 'createdAt', String(Date.now()));
+  let locked = await redis.hSetNX(K.day(n), 'createdAt', String(Date.now()));
   if (!locked) {
     const raw = await redis.hGetAll(K.day(n));
-    if (!raw || !raw['code']) return null;
-    return parseDayData(n, raw);
+    if (raw?.['code']) return parseDayData(n, raw);
+    // A run that died mid-generation (timeout, crash) leaves a lock with no board; take it over after 2 minutes.
+    // shortcut: two callers hitting the same stale lock in the same instant could both post; the hourly cadence makes that unlikely.
+    if (Date.now() - parseInt(raw?.['createdAt'] ?? '0', 10) < 120_000) return null;
+    await redis.hSet(K.day(n), { createdAt: String(Date.now()) });
+    locked = 1;
   }
 
   try {
@@ -75,13 +79,6 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
             pickAuthor = boardRaw['author'];
             pickPar = boardRaw['par'] ? parseInt(boardRaw['par'], 10) : undefined;
             pickPostId = boardRaw['postId'];
-            await redis.zAdd(K.boardsFeatured, { member: pick.id, score: n });
-            if (pickAuthor) {
-              await redis.hSet(K.user(pickAuthor), { architect: '1' });
-              const userRaw = await redis.hGetAll(K.user(pickAuthor));
-              const stats = parseUserStats(userRaw ?? {});
-              await setStreakFlair(pickAuthor, stats.streak, true);
-            }
           }
         }
       }
@@ -125,6 +122,20 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
     await redis.zAdd(K.days, { member: String(n), score: n });
     await redis.set(K.today, String(n));
     await redis.set(K.post(postId), JSON.stringify({ kind: 'daily', day: n }));
+
+    // Mark the pick only once the daily that shows it exists, so a failed post doesn't burn the board's one feature.
+    if (pickBoardId) {
+      try {
+        await redis.zAdd(K.boardsFeatured, { member: pickBoardId, score: n });
+        if (pickAuthor) {
+          await redis.hSet(K.user(pickAuthor), { architect: '1' });
+          const stats = parseUserStats((await redis.hGetAll(K.user(pickAuthor))) ?? {});
+          if ((await settings.get('streakFlair')) !== false) await setStreakFlair(pickAuthor, liveStreak(stats, n), true);
+        }
+      } catch (err) {
+        console.error('[tiltyard] community pick mark error', err);
+      }
+    }
 
     try {
       const stickyEnabled = await settings.get('stickyDaily');

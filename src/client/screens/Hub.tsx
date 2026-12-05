@@ -39,6 +39,9 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
     } catch { /* ignore */ }
   };
 
+  // Only call it "Today" when today's board is actually posted; otherwise every day goes to the archive.
+  const todayCard = data?.days[0]?.day === data?.today ? data?.days[0] : undefined;
+  const archive = (data?.days ?? []).filter(d => d !== todayCard);
   const boards = tab === 'top' ? (data?.topBoards ?? []) : (data?.newBoards ?? []);
 
   return (
@@ -85,7 +88,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
         )}
 
         {/* Today's board card */}
-        {data?.days[0] && (
+        {todayCard && (
           <div style={{ padding: '0 16px 16px' }}>
             <div style={{
               background: 'linear-gradient(170deg, var(--walnut-500) 0%, var(--walnut-900) 100%)',
@@ -93,23 +96,23 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
               boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.16), inset 0 0 0 1px rgba(201,151,63,0.2)',
               display: 'flex', gap: 14, alignItems: 'center',
             }}>
-              <BoardThumb code={data.days[0].code} size={80} day={data.days[0].day} />
+              <BoardThumb code={todayCard.code} size={80} day={todayCard.day} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{
                   fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
                   color: 'var(--walnut-300)', marginBottom: 3,
                 }}>
-                  Today &middot; {data.days[0].label}
+                  Today &middot; {todayCard.label}
                 </div>
                 <div style={{
                   fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17,
                   color: 'var(--brass-100)',
                   textShadow: '0 -1px 0 rgba(20,10,4,0.5)',
                 }}>
-                  Tiltyard #{data.days[0].day + 1}
+                  Tiltyard #{todayCard.day + 1}
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--walnut-300)', marginTop: 3, fontWeight: 600 }}>
-                  par {data.days[0].par}
+                  par {todayCard.par}
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end', flexShrink: 0 }}>
@@ -129,7 +132,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
         </div>
 
         {/* Archive */}
-        {(data?.days.slice(1) ?? []).length > 0 && (
+        {archive.length > 0 && (
           <div style={{ padding: '0 16px 16px' }}>
             <div style={{
               fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
@@ -138,7 +141,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
               Archive
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: 8 }}>
-              {data!.days.slice(1).map(day => (
+              {archive.map(day => (
                 <button
                   key={day.day}
                   onClick={() => day.postId && navigateToPost(day.postId as `t3_${string}`)}

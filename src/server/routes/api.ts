@@ -204,8 +204,10 @@ router.post('/complete', async (c) => {
       const raw = await redis.hGetAll(K.day(dayN));
       code = raw?.['code'];
       par = parseInt(raw?.['par'] ?? '0', 10);
-      const today = dayNumberFor(Date.now());
-      isLive = dayN === today;
+      const now = Date.now();
+      const today = dayNumberFor(now);
+      // A board started before midnight UTC and finished within 15 minutes after still counts as live.
+      isLive = dayN === today || (dayN === today - 1 && msUntilNextDay(now) > 86400_000 - 15 * 60_000);
     } else if (key.startsWith('b')) {
       const boardId = key.slice(1);
       const raw = await redis.hGetAll(K.board(boardId));
@@ -263,10 +265,9 @@ router.post('/complete', async (c) => {
     await redis.hIncrBy(K.user(username), 'solved', 1);
     if (stars === 3) await redis.hIncrBy(K.user(username), 'threeStars', 1);
 
-    if (isDaily && isLive && dayN !== undefined) {
+    if (isDaily && isLive && dayN !== undefined && dayN > userStats.lastDay) {
       let newStreak: number;
       if (userStats.lastDay === dayN - 1) newStreak = userStats.streak + 1;
-      else if (userStats.lastDay === dayN) newStreak = userStats.streak;
       else newStreak = 1;
       const newMax = Math.max(userStats.maxStreak, newStreak);
       await redis.hSet(K.user(username), {
@@ -480,8 +481,7 @@ router.post('/board/publish', async (c) => {
 
     if (par < 3) return c.json<ErrorResponse>({ status: 'error', message: 'Too easy – make them work for it (par must be ≥ 3)' }, 400);
 
-    await redis.incrBy(rlKey, 1);
-    await redis.expire(rlKey, 86400);
+    if ((await redis.incrBy(rlKey, 1)) === 1) await redis.expire(rlKey, 86400);
 
     const { boardId, postId } = await publishBoard({
       code, title: trimTitle, solution, authorTilts, author: username, par,
@@ -513,6 +513,9 @@ router.post('/board/like', async (c) => {
     if (!id) return c.json<ErrorResponse>({ status: 'error', message: 'Missing board id' }, 400);
 
     const author = await redis.hGet(K.board(id), 'author');
+    if (author === undefined || author === null) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Board not found' }, 404);
+    }
     if (author === username) {
       return c.json<ErrorResponse>({ status: 'error', message: 'Cannot like your own board' }, 400);
     }

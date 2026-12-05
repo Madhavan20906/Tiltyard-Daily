@@ -152,5 +152,5 @@ export async function getHubData(username?: string): Promise<HubResponse> {
     } catch { /* skip */ }
   }
 
-  return { status: 'ok', days, topBoards, newBoards };
+  return { status: 'ok', today, days, topBoards, newBoards };
 }

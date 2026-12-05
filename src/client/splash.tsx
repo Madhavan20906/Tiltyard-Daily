@@ -121,7 +121,9 @@ function Splash() {
   if (!data || !data.puzzle) {
     return (
       <div style={{ ...CARD, alignItems: 'center', justifyContent: 'center', minHeight: 120 }}>
-        <span style={{ fontSize: 14, color: 'var(--muted-text)' }}>Open on new Reddit to play Tiltyard</span>
+        <span style={{ fontSize: 14, color: 'var(--muted-text)' }}>
+          {data ? "This board isn't ready yet. Check back in a minute." : 'Open on new Reddit to play Tiltyard'}
+        </span>
       </div>
     );
   }

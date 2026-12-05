@@ -141,6 +141,7 @@ export type BoardSummary = {
 
 export type HubResponse = {
   status: 'ok';
+  today: number;
   days: DaySummary[];
   topBoards: BoardSummary[];
   newBoards: BoardSummary[];

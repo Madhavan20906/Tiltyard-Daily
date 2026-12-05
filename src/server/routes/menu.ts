@@ -73,6 +73,11 @@ router.post('/unfeature', async (c) => {
       return c.json({ showToast: 'Not a community board post' });
     }
     await redis.zAdd(K.boardsFeatured, { member: data.boardId, score: -1 });
+    // If it is today's pick, take it off today's board too.
+    const today = K.day(dayNumberFor(Date.now()));
+    if ((await redis.hGet(today, 'pickBoardId')) === data.boardId) {
+      await redis.hDel(today, ['pickBoardId', 'pickTitle', 'pickAuthor', 'pickPar', 'pickPostId']);
+    }
     return c.json({ showToast: 'Removed from Community Pick' });
   } catch (err) {
     console.error('[tiltyard] menu/unfeature error', err);

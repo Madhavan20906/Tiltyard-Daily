@@ -66,7 +66,7 @@ window.fetch = async (input, init) => {
       return { day: n, label: labelForDay(n), code: g.code, par: g.par, solvers: 1400 - i * 90, postId: `t3_d${n}`, ...(i % 3 !== 2 ? { yourStars: (3 - (i % 3)) as 1 | 2 | 3 } : {}) };
     });
     const boards = NAMES.slice(0, 6).map((a, i) => { const g = boardFor(i + 1); return { id: `b${i}`, title: ['The Long Hallway', 'Four Corners', 'Pit Stop', 'Ebony Spiral', 'Brass Tacks', 'Two-Step'][i]!, author: a, par: g.par, likes: 120 - i * 17, code: g.code, postId: `t3_b${i}` }; });
-    return json({ status: 'ok', days, topBoards: boards, newBoards: [...boards].reverse() });
+    return json({ status: 'ok', today: day - 1, days, topBoards: boards, newBoards: [...boards].reverse() });
   }
   if (url.includes('/api/leaderboard')) {
     const rows = NAMES.map((u, i) => ({ rank: i + 1, username: u, tilts: 5 + Math.floor(i / 3), timeMs: 31_000 + i * 6_500 }));

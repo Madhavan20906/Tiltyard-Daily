@@ -69,7 +69,7 @@ export function Workshop({ onBack }: WorkshopProps) {
   marbleList.forEach(m => { if (m.c < 4) marbleCounts[m.c]!++; });
   for (const ch of cells) { const idx = HOLE_CHARS.indexOf(ch as typeof HOLE_CHARS[number]); if (idx !== -1) holeCounts[idx]!++; }
 
-  const handleSizeChange = (n: number) => { setSize(n); setCells(emptyGrid(n)); setMarbleList([]); setSolution(null); setProvenTilts(null); setPublishResult(null); };
+  const handleSizeChange = (n: number) => { if (n === size) return; setSize(n); setCells(emptyGrid(n)); setMarbleList([]); setSolution(null); setProvenTilts(null); setPublishResult(null); };
 
   const paintCell = useCallback((i: number) => {
     const ch = cells[i] ?? '.';
@@ -117,7 +117,7 @@ export function Workshop({ onBack }: WorkshopProps) {
   };
 
   if (testing) {
-    return <Play puzzle={puzzle} title="Test your board" onComplete={handleTestComplete} onBack={() => setTesting(false)} />;
+    return <Play puzzle={puzzle} title="Test your board" backLabel="Back to the Workshop" onComplete={handleTestComplete} onBack={() => setTesting(false)} />;
   }
 
   // Leave room for the 66px palette, 16px padding and the frame (up to ~30px) so the board never clips on phones.

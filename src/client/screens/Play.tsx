@@ -22,11 +22,12 @@ type PlayProps = {
   onLeaderboard?: () => void;
   onHowTo?: () => void;
   banner?: React.ReactNode;
+  backLabel?: string;
 };
 
 type PlayStatus = 'playing' | 'animating' | 'failed' | 'won';
 
-export function Play({ puzzle, par, title, subtitle, day, existingResult, onComplete, onBack, onLeaderboard, onHowTo, banner }: PlayProps) {
+export function Play({ puzzle, par, title, subtitle, day, existingResult, onComplete, onBack, onLeaderboard, onHowTo, banner, backLabel = 'Back to the yard' }: PlayProps) {
   const holes = useMemo(() => holeIndexMap(puzzle), [puzzle]);
   const wood = woodForDay(day);
   const [status, setStatus] = useState<PlayStatus>('playing');
@@ -37,6 +38,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
   const [undoCount, setUndoCount] = useState(0);
   const [hintCount, setHintCount] = useState(0);
   const [hintDir, setHintDir] = useState<Dir | null>(null);
+  const [noHint, setNoHint] = useState(false);
   const [muted, setMuted] = useState(sound.muted);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moveLog, setMoveLog] = useState<string[]>([]);
@@ -50,6 +52,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     if (status !== 'playing') return;
     setStatus('animating');
     setHintDir(null);
+    setNoHint(false);
 
     const result = tilt(puzzle, state, dir, holes);
 
@@ -132,6 +135,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     setStatus('playing');
     setMoves([]);
     setHintDir(null);
+    setNoHint(false);
   }, [status]);
 
   const handleRestart = useCallback(() => {
@@ -144,13 +148,16 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     setStatus('playing');
     setMoves([]);
     setHintDir(null);
+    setNoHint(false);
     startTime.current = Date.now();
   }, [puzzle, status]);
 
   const handleHint = useCallback(() => {
     if (status !== 'playing') return;
-    setHintDir(hintFrom(puzzle, state));
-    setHintCount(h => h + 1);
+    const dir = hintFrom(puzzle, state);
+    setHintDir(dir);
+    setNoHint(dir === null);
+    if (dir) setHintCount(h => h + 1); // a dead end gives no advice, so it costs no hint
   }, [status, puzzle, state]);
 
   const toggleMute = useCallback(() => {
@@ -165,7 +172,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     <div className="play-screen">
       {/* ── Header plaque ── */}
       <header className="plaque">
-        <button onClick={onBack} className="icon-btn" aria-label="Back to the yard">
+        <button onClick={onBack} className="icon-btn" aria-label={backLabel}>
           <Icon name="back" />
         </button>
 
@@ -196,6 +203,12 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
       )}
 
       {banner}
+
+      {noHint && (
+        <div role="status" className="practice-strip">
+          No way to sink every marble from here. Undo or reset.
+        </div>
+      )}
 
       <Confetti active={status === 'won'} />
 
@@ -266,7 +279,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
             {onLeaderboard && (
               <button role="menuitem" className="menu-item" onClick={() => { setMenuOpen(false); onLeaderboard(); }}>Leaderboard</button>
             )}
-            <button role="menuitem" className="menu-item" onClick={() => { setMenuOpen(false); onBack(); }}>Back to the yard</button>
+            <button role="menuitem" className="menu-item" onClick={() => { setMenuOpen(false); onBack(); }}>{backLabel}</button>
           </div>
         </div>
       )}
