@@ -14,7 +14,7 @@ Tiltyard is a daily tilt-maze puzzle for Reddit. Each day the community gets one
 - **Par** is the solver-verified optimal tilt count.
 - **Stars**: ★★★ ≤ par · ★★ ≤ par+2 · ★ any solve.
 - **Clean solve**: 0 undos + 0 hints (shown on result card).
-- **Hints** show the best next tilt. They never change your stars, but any hinted solve ranks below every unhinted one and carries a 💡 on the leaderboard.
+- **Hints** show the best next tilt. They never change your stars, but any hinted solve ranks below every unhinted one, carries a 💡 on the leaderboard, and does not count toward the post's "hit par" percentage.
 
 **Controls:** Swipe (mobile), arrow keys / WASD (desktop), U = Undo, R = Restart.
 

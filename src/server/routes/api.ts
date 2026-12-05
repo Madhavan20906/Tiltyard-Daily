@@ -249,7 +249,8 @@ router.post('/complete', async (c) => {
 
     await redis.hIncrBy(K.hist(key), String(tilts), 1);
     await redis.hIncrBy(K.meta(key), 'solvers', 1);
-    if (tilts <= par!) await redis.hIncrBy(K.meta(key), 'parHitters', 1);
+    // Hit par means you found the line yourself, so a hinted solve doesn't count.
+    if (tilts <= par! && clampedHints === 0) await redis.hIncrBy(K.meta(key), 'parHitters', 1);
     await redis.hIncrBy(K.meta(key), 'marbles', puzzle.marbles.length);
     await redis.hSetNX(K.meta(key), 'first', username);
     await redis.zAdd(K.lb(key), { member: username, score: lbScore(tilts, clampedTime, clampedHints > 0) });
