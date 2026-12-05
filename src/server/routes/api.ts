@@ -10,7 +10,7 @@ import type {
 } from '../../shared/api.ts';
 import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore, decodeLbScore } from '../core/store.ts';
 import { ensureDaily } from '../core/days.ts';
-import { publishBoard, likeBoard, getHubData } from '../core/boards.ts';
+import { publishBoard, likeBoard, getHubData, runMigrations } from '../core/boards.ts';
 import { setStreakFlair } from '../core/flair.ts';
 
 // suppress unused import warning — hintFrom used by future /hint endpoint
@@ -24,6 +24,7 @@ const STAR_EMOJI = ['⭐', '⭐⭐', '⭐⭐⭐'];
 // --- GET /api/init ---
 router.get('/init', async (c) => {
   try {
+    await runMigrations();
     const { username, postId, postData, snoovatar } = context;
     const today = dayNumberFor(Date.now());
 

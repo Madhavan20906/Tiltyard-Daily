@@ -154,3 +154,38 @@ export async function getHubData(username?: string): Promise<HubResponse> {
 
   return { status: 'ok', today, days, topBoards, newBoards };
 }
+
+// Rebuilds "hit par" counts from stored results, so counts made before hinted solves were excluded get corrected.
+async function recountParHitters(): Promise<void> {
+  const today = dayNumberFor(Date.now());
+  const keys: Array<{ key: string; par: number }> = [];
+  for (let n = Math.max(0, today - 13); n <= today; n++) {
+    const par = await redis.hGet(K.day(n), 'par');
+    if (par) keys.push({ key: `d${n}`, par: parseInt(par, 10) });
+  }
+  for (const b of await redis.zRange(K.boardsNew, 0, -1, { by: 'rank' })) {
+    const par = await redis.hGet(K.board(b.member), 'par');
+    if (par) keys.push({ key: `b${b.member}`, par: parseInt(par, 10) });
+  }
+  for (const { key, par } of keys) {
+    const results = Object.values((await redis.hGetAll(K.res(key))) ?? {});
+    if (results.length === 0) continue;
+    const hitters = results.filter(raw => {
+      const r = JSON.parse(raw) as { tilts: number; hints?: number };
+      return r.tilts <= par && !r.hints;
+    }).length;
+    await redis.hSet(K.meta(key), { parHitters: String(hitters) });
+  }
+}
+
+/** Runs the recount once per install: the first request after deploy claims the flag. */
+export async function runMigrations(): Promise<void> {
+  if (!(await redis.hSetNX('migrations', 'parHitters-v1', String(Date.now())))) return;
+  try {
+    await recountParHitters();
+    console.log('[tiltyard] parHitters recount done');
+  } catch (err) {
+    console.error('[tiltyard] parHitters recount error', err);
+    await redis.hDel('migrations', ['parHitters-v1']); // let the next request retry
+  }
+}
