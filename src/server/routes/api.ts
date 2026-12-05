@@ -111,7 +111,8 @@ router.get('/init', async (c) => {
     if (username) {
       const userRaw = await redis.hGetAll(K.user(username));
       if (userRaw) {
-        stats = parseUserStats(userRaw);
+        const parsed = parseUserStats(userRaw);
+        stats = { ...parsed, streak: liveStreak(parsed, today) }; // a missed day shows 0, not the old count
         seenTutorial = userRaw['tutorial'] === '1';
       }
       if (puzzle) {
