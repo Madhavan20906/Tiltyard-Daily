@@ -11,7 +11,7 @@ import { Stats } from './Stats.tsx';
 type HubProps = { onPlay: () => void; onBuild: () => void; marbles?: number; stats?: UserStats };
 type HubTab = 'top' | 'new';
 
-export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
+export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
   const [data, setData] = useState<HubResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<HubTab>('top');
@@ -20,7 +20,14 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
   const [showStats, setShowStats] = useState(false);
 
   useEffect(() => {
-    getHub().then(r => { if (r.status === 'ok') setData(r); setLoading(false); }).catch(() => setLoading(false));
+    getHub().then(r => {
+      if (r.status === 'ok') {
+        setData(r);
+        // Start hearts from what the server knows you already liked.
+        setLikedIds(new Set([...r.topBoards, ...r.newBoards].filter(b => b.liked).map(b => b.id)));
+      }
+      setLoading(false);
+    }).catch(() => setLoading(false));
   }, []);
 
   const handleLike = async (id: string) => {
@@ -106,7 +113,7 @@ export function Hub({ onPlay, onBuild, marbles = 0, stats }: HubProps) {
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end', flexShrink: 0 }}>
-                <Jar count={marbles} />
+                {marbles !== undefined && <Jar count={marbles} />}
                 <button onClick={onPlay} className="btn btn-brass" style={{ minWidth: 80, minHeight: 42 }}>Play</button>
               </div>
             </div>

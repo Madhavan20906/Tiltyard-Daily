@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 
 type JarProps = {
   count: number;
+  label?: string;
 };
 
 const COLOURS = ['#E4572E', '#17A8B8', '#F2B705', '#7E52A0'];
@@ -11,7 +12,7 @@ const POSITIONS = Array.from({ length: 60 }, (_, i) => ({
   c: COLOURS[i % 4]!,
 }));
 
-export function Jar({ count }: JarProps) {
+export function Jar({ count, label = 'sunk today' }: JarProps) {
   const prev = useRef(count);
   const [lastAdded, setLastAdded] = useState(-1);
 
@@ -71,7 +72,7 @@ export function Jar({ count }: JarProps) {
       </svg>
       <span style={{ fontSize: 13, color: 'var(--cream)', fontWeight: 600, display: 'flex', alignItems: 'baseline', gap: 4 }}>
         <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15 }}>{count.toLocaleString()}</span>
-        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12 }}>sunk today</span>
+        <span style={{ fontFamily: 'var(--font-ui)', fontSize: 12 }}>{label}</span>
       </span>
     </div>
   );

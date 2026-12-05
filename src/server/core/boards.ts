@@ -1,6 +1,4 @@
 import { context, redis, reddit } from '@devvit/web/server';
-import { decodePuzzle } from '../../shared/engine.ts';
-import { solve } from '../../shared/solver.ts';
 import type { HubResponse, BoardSummary, DaySummary } from '../../shared/api.ts';
 import { dayNumberFor, starsFor } from '../../shared/daily.ts';
 import { K } from './store.ts';
@@ -11,21 +9,14 @@ type PublishBoardArgs = {
   solution: string;
   authorTilts: number;
   author: string;
+  par: number;
 };
 
 export async function publishBoard(
-  { code, title, solution, authorTilts, author }: PublishBoardArgs,
-): Promise<{ boardId: string; postId: string; par: number; solverPar: number | undefined }> {
+  { code, title, solution, authorTilts, author, par }: PublishBoardArgs,
+): Promise<{ boardId: string; postId: string }> {
   const seq = await redis.incrBy(K.boardsSeq, 1);
   const boardId = seq.toString(36);
-
-  const puzzle = decodePuzzle(code);
-  let par = authorTilts;
-  let solverPar: number | undefined;
-  try {
-    const result = solve(puzzle, { maxDepth: 30, maxNodes: 250000 });
-    if (result) { solverPar = result.par; par = result.par; }
-  } catch { /* solver timeout — use author tilts */ }
 
   let postId = '';
   try {
@@ -63,23 +54,21 @@ export async function publishBoard(
   await redis.set(K.post(postId), JSON.stringify({ kind: 'board', boardId }));
   await redis.hIncrBy(K.user(author), 'boardsBuilt', 1);
 
-  return { boardId, postId, par, solverPar };
+  return { boardId, postId };
 }
 
 export async function likeBoard(
   boardId: string,
   username: string,
 ): Promise<{ liked: boolean; likes: number }> {
-  const existing = await redis.hGet(K.likes(boardId), username);
+  // hSetNX / hDel each report whether they changed anything, so a double tap cannot count twice.
   let liked: boolean;
-  if (existing) {
-    await redis.hDel(K.likes(boardId), [username]);
-    await redis.zIncrBy(K.boardsLikes, boardId, -1);
-    liked = false;
-  } else {
-    await redis.hSet(K.likes(boardId), { [username]: '1' });
+  if (await redis.hSetNX(K.likes(boardId), username, '1')) {
     await redis.zIncrBy(K.boardsLikes, boardId, 1);
     liked = true;
+  } else {
+    if (await redis.hDel(K.likes(boardId), [username])) await redis.zIncrBy(K.boardsLikes, boardId, -1);
+    liked = false;
   }
   const likesScore = await redis.zScore(K.boardsLikes, boardId);
   return { liked, likes: Math.max(0, likesScore ?? 0) };

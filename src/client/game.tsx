@@ -1,6 +1,6 @@
 import { StrictMode, useState, useEffect, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
-import { context, navigateToPost, showLoginPrompt } from '@devvit/web/client';
+import { context, navigateToPost, showLoginPrompt, showToast } from '@devvit/web/client';
 import type { InitResponse, ResultData, CommunityStats } from '../shared/api.ts';
 import { initPost, completeBoard, shareResult, markTutorialDone } from './lib/api.ts';
 import { decodePuzzle } from '../shared/engine.ts';
@@ -21,6 +21,13 @@ type Screen =
   | { name: 'leaderboard' }
   | { name: 'workshop' }
   | { name: 'hub' };
+
+// Tutorial first, then your result if you have solved this board, otherwise the board itself.
+function homeScreen(d: InitResponse): Screen {
+  if (!d.seenTutorial) return { name: 'tutorial' };
+  if (d.result) return { name: 'result', result: d.result, community: d.community ?? { solvers: 0, parHitters: 0, marbles: 0 }, histogram: d.histogram ?? {} };
+  return { name: 'play' };
+}
 
 function App() {
   const [initData, setInitData] = useState<InitResponse | null>(null);
@@ -43,7 +50,7 @@ function App() {
           name: 'result',
           result: d.result,
           community: d.community ?? { solvers: 0, parHitters: 0, marbles: 0 },
-          histogram: {},
+          histogram: d.histogram ?? {},
         });
       } else {
         setScreen({ name: 'play' });
@@ -53,9 +60,12 @@ function App() {
 
   const handleTutorialDone = useCallback(async () => {
     await markTutorialDone().catch(() => { /* ignore */ });
-    setInitData(d => d ? { ...d, seenTutorial: true } : d);
-    setScreen({ name: 'play' });
-  }, []);
+    if (initData) {
+      const d = { ...initData, seenTutorial: true };
+      setInitData(d);
+      setScreen(homeScreen(d));
+    }
+  }, [initData]);
 
   const handleComplete = useCallback(async (tilts: number, timeMs: number, undos: number, hints: number, moves: string) => {
     const puzzle = initData?.puzzle;
@@ -75,12 +85,12 @@ function App() {
 
     const r = await completeBoard({ key: puzzle.key, moves, timeMs, undos, hints }).catch(() => null);
     if (r?.status === 'ok') {
-      setScreen({
-        name: 'result',
-        result: { tilts: r.tilts, timeMs, stars: r.stars, undos, hints, shared: false, rank: r.rank },
-        community: r.community,
-        histogram: r.histogram,
-      });
+      // A practice replay returns the stored score; show the official result, not this run's time and hints.
+      const result: ResultData = !r.newBest && initData?.result
+        ? { ...initData.result, rank: r.rank }
+        : { tilts: r.tilts, timeMs, stars: r.stars, undos, hints, shared: false, rank: r.rank };
+      setInitData(d => d ? { ...d, result, community: r.community, histogram: r.histogram } : d);
+      setScreen({ name: 'result', result, community: r.community, histogram: r.histogram });
       return;
     }
     // Server error or rejection: still show the player their local result.
@@ -95,7 +105,8 @@ function App() {
   const handleShare = useCallback(async () => {
     if (!initData?.puzzle) return;
     if (!context.username) { showLoginPrompt(); return; }
-    await shareResult(initData.puzzle.key);
+    const r = await shareResult(initData.puzzle.key);
+    if (r.status !== 'ok') throw new Error(r.message); // Result keeps the button live so the player can retry
   }, [initData]);
 
   if (error) {
@@ -131,22 +142,29 @@ function App() {
   }
 
   if (screen.name === 'hub') {
+    // The hub card is always today's board; only play it here if this post's puzzle is today's daily.
+    const isTodayDaily = puzzle?.kind === 'daily' && puzzle.day === initData.today;
+    const playToday = () => {
+      if (isTodayDaily) setScreen(homeScreen(initData));
+      else if (initData.todayPostId) navigateToPost(initData.todayPostId as `t3_${string}`);
+      else showToast("Today's board isn't posted yet. Check back in a minute.");
+    };
     return (
       <Hub
-        onPlay={() => setScreen({ name: 'play' })}
+        onPlay={playToday}
         onBuild={() => setScreen({ name: 'workshop' })}
-        marbles={initData.community?.marbles ?? 0}
+        {...(isTodayDaily ? { marbles: initData.community?.marbles ?? 0 } : {})}
         {...(initData.stats ? { stats: initData.stats } : {})}
       />
     );
   }
 
   if (screen.name === 'workshop') {
-    return <Workshop onBack={() => setScreen(puzzle ? { name: 'play' } : { name: 'hub' })} />;
+    return <Workshop onBack={() => setScreen(puzzle && initData.postKind !== 'hub' ? homeScreen(initData) : { name: 'hub' })} />;
   }
 
   if (screen.name === 'leaderboard' && puzzle) {
-    return <Leaderboard puzzleKey={puzzle.key} username={initData.username} onBack={() => setScreen({ name: 'play' })} />;
+    return <Leaderboard puzzleKey={puzzle.key} username={initData.username} onBack={() => setScreen(homeScreen(initData))} />;
   }
 
   if (screen.name === 'result' && puzzle) {
@@ -161,6 +179,7 @@ function App() {
         onLeaderboard={() => setScreen({ name: 'leaderboard' })}
         onPick={initData.pick?.postId ? () => navigateToPost(initData.pick!.postId! as `t3_${string}`) : null}
         onBuild={() => setScreen({ name: 'workshop' })}
+        onPractice={() => setScreen({ name: 'play' })}
         pick={initData.pick ? { title: initData.pick.title, author: initData.pick.author } : null}
         username={initData.username}
       />

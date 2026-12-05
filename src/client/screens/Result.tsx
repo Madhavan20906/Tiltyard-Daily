@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { showToast } from '@devvit/web/client';
 import type { ResultData, CommunityStats, PuzzleView } from '../../shared/api.ts';
 import { Stars } from '../components/Stars.tsx';
 import { Histogram } from '../components/Histogram.tsx';
@@ -18,13 +19,14 @@ type ResultProps = {
   onLeaderboard: () => void;
   onPick: (() => void) | null;
   onBuild: () => void;
+  onPractice: () => void;
   pick?: { title: string; author: string } | null;
   username?: string | null;
 };
 
 const VERDICT: Record<1 | 2 | 3, string> = { 3: 'At par or better', 2: 'Close to par', 1: 'Solved' };
 
-export function Result({ result, community, histogram, puzzle, msUntilNext, onShare, onLeaderboard, onPick, onBuild, pick, username }: ResultProps) {
+export function Result({ result, community, histogram, puzzle, msUntilNext, onShare, onLeaderboard, onPick, onBuild, onPractice, pick, username }: ResultProps) {
   const [shared, setShared] = useState(result.shared);
   const [sharing, setSharing] = useState(false);
   const [countdown, setCountdown] = useState(msUntilNext);
@@ -36,7 +38,7 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
 
   const handleShare = async () => {
     setSharing(true);
-    try { await onShare(); setShared(true); } catch { /* server already logged it */ } finally { setSharing(false); }
+    try { await onShare(); setShared(true); } catch { showToast("Couldn't post your scorecard. Try again."); } finally { setSharing(false); }
   };
 
   const parPct = community.solvers > 0 ? Math.round((community.parHitters / community.solvers) * 100) : 0;
@@ -96,7 +98,7 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
 
           {/* ── Community ── */}
           <section className="panel" style={{ padding: '14px 16px' }} aria-labelledby="community-h">
-            <h2 id="community-h" className="eyebrow">The yard today</h2>
+            <h2 id="community-h" className="eyebrow">{puzzle.kind === 'daily' && puzzle.live ? 'The yard today' : 'Everyone on this board'}</h2>
             {hasHistogram ? (
               <Histogram data={histogram} myTilts={result.tilts} par={puzzle.par} />
             ) : (
@@ -114,7 +116,9 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
               {community.first && (
                 <div className="stat-row"><span>First solve</span><strong>u/{community.first}</strong></div>
               )}
-              <div className="stat-row"><span>Next board in</span><strong>{formatCountdown(countdown)}</strong></div>
+              {puzzle.kind === 'daily' && (
+                <div className="stat-row"><span>Next board in</span><strong>{formatCountdown(countdown)}</strong></div>
+              )}
             </div>
           </section>
 
@@ -149,6 +153,7 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
           </button>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={onLeaderboard} className="btn btn-ghost" style={{ flex: 1, fontSize: 14 }}>Leaderboard</button>
+            <button onClick={onPractice} className="btn btn-ghost" style={{ flex: 1, fontSize: 14 }}>Practice again</button>
             <button onClick={onBuild} className="btn btn-ghost" style={{ flex: 1, fontSize: 14 }}>Build a board</button>
           </div>
         </div>

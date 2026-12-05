@@ -101,6 +101,7 @@ function App() {
       onLeaderboard={() => {}}
       onPick={() => {}}
       onBuild={() => {}}
+      onPractice={() => {}}
       pick={{ title: 'The Long Hallway', author: 'tiltsmith' }}
       username="demo_player"
     />

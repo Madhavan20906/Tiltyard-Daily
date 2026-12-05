@@ -2,6 +2,7 @@ import type { UserStats, CommunityStats } from '../../shared/api.ts';
 
 export const K = {
   day: (n: number) => `day:${n}`,
+  shareLock: (key: string) => `sharelock:${key}`,
   days: 'days',
   today: 'today',
   post: (id: string) => `post:${id}`,

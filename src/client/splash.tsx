@@ -191,6 +191,7 @@ function Splash() {
   // Daily post (default)
   const pips = puzzle.pips ?? DIFFICULTY_PIPS[puzzle.difficulty ?? ''] ?? 1;
   const streak = stats?.streak ?? 0;
+  const isLive = puzzle.live !== false;
   const parPct = solvers > 0 ? Math.round(((data.community?.parHitters ?? 0) / solvers) * 100) : null;
 
   return (
@@ -205,7 +206,7 @@ function Splash() {
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 30, lineHeight: 1, color: 'var(--brass-100)' }}>{puzzle.par}</span>
             <span style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>tilts to par</span>
           </div>
-          <Jar count={marbles} />
+          <Jar count={marbles} {...(isLive ? {} : { label: 'sunk so far' })} />
           {solvers > 0 && (
             <div style={{ fontSize: 12, color: 'var(--walnut-300)', lineHeight: 1.4 }}>
               <strong style={{ color: 'var(--cream-text)' }}>{solvers.toLocaleString()}</strong> solved
@@ -221,9 +222,9 @@ function Splash() {
             u/{lastSolve.u} just sank it in <strong style={{ color: 'var(--brass-300)' }}>{lastSolve.tilts}</strong> tilts
           </span>
         ) : data.community?.first ? (
-          <span>First to sink today: u/{data.community.first}</span>
+          <span>First to sink {isLive ? 'today' : 'it'}: u/{data.community.first}</span>
         ) : (
-          <span>Be the first to sink today's board</span>
+          <span>{isLive ? "Be the first to sink today's board" : 'Be the first to sink this board'}</span>
         )}
       </div>
 
@@ -235,17 +236,17 @@ function Splash() {
             <StreakBadge streak={streak} />
           </div>
           <button onClick={handlePlay} className="btn btn-ghost" style={{ width: '100%' }}>
-            Practice · next board in {formatCountdown(countdown)}
+            {isLive ? `Practice · next board in ${formatCountdown(countdown)}` : 'Practice this board'}
           </button>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <button onClick={handlePlay} className="btn btn-brass" style={{ width: '100%', minHeight: 52, fontSize: 17 }}>
-            {!data.seenTutorial ? 'Play · 20-second tutorial' : "Play today's board"}
+            {!data.seenTutorial ? 'Play · 20-second tutorial' : isLive ? "Play today's board" : `Play ${puzzle.title}`}
           </button>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 11, color: 'var(--muted-text)' }}>
             <StreakBadge streak={streak} />
-            <span>New board in {formatCountdown(countdown)}</span>
+            <span>{isLive ? `New board in ${formatCountdown(countdown)}` : 'Archive board · streaks count on the live day'}</span>
           </div>
         </div>
       )}

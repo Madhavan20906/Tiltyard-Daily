@@ -65,6 +65,7 @@ export type InitResponse = {
   stats?: UserStats;
   result?: ResultData;
   community?: CommunityStats;
+  histogram?: Record<string, number>;
   pick?: PickInfo;
   seenTutorial: boolean;
 };

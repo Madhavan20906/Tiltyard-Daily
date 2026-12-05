@@ -125,9 +125,11 @@ router.get('/init', async (c) => {
     }
 
     let community: CommunityStats | undefined;
+    let histogram: Record<string, number> | undefined;
     if (puzzle) {
       const metaRaw = await redis.hGetAll(K.meta(puzzle.key));
       community = parseCommunityStats(metaRaw ?? {});
+      histogram = parseHistogram((await redis.hGetAll(K.hist(puzzle.key))) ?? {});
     }
 
     if (!todayPostId) {
@@ -164,6 +166,7 @@ router.get('/init', async (c) => {
       ...(stats !== undefined ? { stats } : {}),
       ...(result !== undefined ? { result } : {}),
       ...(community !== undefined ? { community } : {}),
+      ...(histogram !== undefined ? { histogram } : {}),
       ...(pick !== undefined ? { pick } : {}),
       seenTutorial,
     });
@@ -225,9 +228,11 @@ router.post('/complete', async (c) => {
     const clampedHints = Math.max(0, Math.min(hints ?? 0, 999));
     const stars = starsFor(tilts, par!);
 
-    const existing = await redis.hGet(K.res(key), username);
-    if (existing) {
-      const ex = JSON.parse(existing) as ResultData;
+    const resData = { tilts, timeMs: clampedTime, stars, undos: clampedUndos, hints: clampedHints, shared: false };
+    // hSetNX makes check-and-save one step, so a double-tapped final move cannot count twice.
+    const fresh = await redis.hSetNX(K.res(key), username, JSON.stringify(resData));
+    if (!fresh) {
+      const ex = JSON.parse((await redis.hGet(K.res(key), username)) ?? '{}') as ResultData;
       const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
       const metaRaw = await redis.hGetAll(K.meta(key));
       const community = parseCommunityStats(metaRaw ?? {});
@@ -238,8 +243,6 @@ router.post('/complete', async (c) => {
       });
     }
 
-    const resData = { tilts, timeMs: clampedTime, stars, undos: clampedUndos, hints: clampedHints, shared: false };
-    await redis.hSet(K.res(key), { [username]: JSON.stringify(resData) });
 
     await redis.hIncrBy(K.hist(key), String(tilts), 1);
     await redis.hIncrBy(K.meta(key), 'solvers', 1);
@@ -351,6 +354,10 @@ router.post('/share', async (c) => {
     if (!resRaw) return c.json<ErrorResponse>({ status: 'error', message: 'No result to share' }, 400);
     const res = JSON.parse(resRaw) as { tilts: number; stars: number; undos: number; hints: number; shared: boolean };
     if (res.shared) return c.json({ status: 'ok', alreadyShared: true });
+    // One comment per player per puzzle, even if Share is tapped twice.
+    if (!(await redis.hSetNX(K.shareLock(key), username, '1'))) return c.json({ status: 'ok', alreadyShared: true });
+    const hintNote = res.hints > 0 ? ` · 💡 ${res.hints} hint${res.hints === 1 ? '' : 's'}` : '';
+    let targetPostId: string | undefined;
 
     let text = '';
     if (key.startsWith('d')) {
@@ -366,7 +373,8 @@ router.post('/share', async (c) => {
       const userStats = parseUserStats(userRaw ?? {});
       const streak = liveStreak(userStats, dayNumberFor(Date.now()));
 
-      const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${res.undos === 0 && res.hints === 0 ? ' · clean solve' : ''}`;
+      targetPostId = dayRaw?.['postId'];
+      const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${res.undos === 0 && res.hints === 0 ? ' · clean solve' : hintNote}`;
       const streakLine = streak >= 2 ? `🔥 ${streak}-day streak` : '';
       const code = dayRaw?.['code'] ?? '';
       const marbleLine = buildMarbleLine(code);
@@ -378,16 +386,27 @@ router.post('/share', async (c) => {
       const par = parseInt(boardRaw?.['par'] ?? '0', 10);
       const title = boardRaw?.['title'] ?? 'Community Board';
       const author = boardRaw?.['author'] ?? '';
-      const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})`;
+      targetPostId = boardRaw?.['postId'];
+      const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${hintNote}`;
       const marbleLine = buildMarbleLine(boardRaw?.['code'] ?? '');
       text = [`Board "${title}" by u/${author}`, starLine, marbleLine].filter(Boolean).join('\n');
     }
 
-    if (!postId) return c.json<ErrorResponse>({ status: 'error', message: 'No post to comment on' }, 400);
+    // Comment on the puzzle's own post (the hub also plays today's board).
+    const commentOn = (targetPostId || postId) as `t3_${string}` | undefined;
+    if (!commentOn) {
+      await redis.hDel(K.shareLock(key), [username]);
+      return c.json<ErrorResponse>({ status: 'error', message: 'No post to comment on' }, 400);
+    }
     try {
-      await reddit.submitComment({ id: postId, text, runAs: 'USER' });
-    } catch {
-      await reddit.submitComment({ id: postId, text: `u/${username} solved it:\n${text}`, runAs: 'APP' });
+      try {
+        await reddit.submitComment({ id: commentOn, text, runAs: 'USER' });
+      } catch {
+        await reddit.submitComment({ id: commentOn, text: `u/${username} solved it:\n${text}`, runAs: 'APP' });
+      }
+    } catch (err) {
+      await redis.hDel(K.shareLock(key), [username]); // let the player retry
+      throw err;
     }
 
     res.shared = true;
@@ -464,7 +483,7 @@ router.post('/board/publish', async (c) => {
     await redis.expire(rlKey, 86400);
 
     const { boardId, postId } = await publishBoard({
-      code, title: trimTitle, solution, authorTilts, author: username,
+      code, title: trimTitle, solution, authorTilts, author: username, par,
     });
 
     let message: string | undefined;
