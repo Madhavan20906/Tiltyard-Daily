@@ -80,7 +80,7 @@ function LeaderboardRow({ row, isMe, isTop3 }: { row: LeaderboardRow; isMe: bool
         fontFamily: 'var(--font-display)', fontWeight: 700,
         color: isTop3 ? 'var(--brass-100)' : 'var(--cream-text)',
       }}>
-        {row.tilts}
+        {row.tilts}{row.hinted && <span title="Used hints" aria-label="used hints" style={{ fontSize: 12, marginLeft: 3 }}>💡</span>}
       </span>
       <span style={{
         fontSize: 12, color: 'var(--muted-text)', width: 48, textAlign: 'right',
@@ -190,7 +190,7 @@ export function Leaderboard({ puzzleKey, username, onBack }: LeaderboardProps) {
               </div>
             </div>
             <span style={{ fontSize: 18, fontFamily: 'var(--font-display)', fontWeight: 700, color: 'var(--brass-100)' }}>
-              {me.tilts}
+              {me.tilts}{me.hinted && <span title="Used hints" aria-label="used hints" style={{ fontSize: 12, marginLeft: 3 }}>💡</span>}
             </span>
             <span style={{ fontSize: 12, color: 'var(--muted-text)', width: 48, textAlign: 'right' }}>
               {formatTime(me.timeMs)}

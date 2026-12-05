@@ -47,6 +47,13 @@ export function parseCommunityStats(raw: Record<string, string>): CommunityStats
   };
 }
 
-export function lbScore(tilts: number, timeMs: number): number {
-  return tilts * 10_000_000 + Math.min(Math.round(timeMs / 10), 9_999_999);
+// Any hinted solve ranks after every unhinted one; within each group fewer tilts, then faster time, wins.
+export function lbScore(tilts: number, timeMs: number, hinted = false): number {
+  return (hinted ? 1e12 : 0) + tilts * 10_000_000 + Math.min(Math.round(timeMs / 10), 9_999_999);
+}
+
+export function decodeLbScore(score: number): { tilts: number; timeMs: number; hinted: boolean } {
+  const hinted = score >= 1e12;
+  const s = hinted ? score - 1e12 : score;
+  return { tilts: Math.floor(s / 10_000_000), timeMs: (s % 10_000_000) * 10, hinted };
 }

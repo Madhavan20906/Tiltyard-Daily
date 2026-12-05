@@ -8,7 +8,7 @@ import type {
   PublishRequest, PublishResponse, ErrorResponse, TiltyardPostData, PuzzleView,
   UserStats, ResultData, CommunityStats,
 } from '../../shared/api.ts';
-import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore } from '../core/store.ts';
+import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore, decodeLbScore } from '../core/store.ts';
 import { ensureDaily } from '../core/days.ts';
 import { publishBoard, likeBoard, getHubData } from '../core/boards.ts';
 import { setStreakFlair } from '../core/flair.ts';
@@ -246,7 +246,7 @@ router.post('/complete', async (c) => {
     if (tilts <= par!) await redis.hIncrBy(K.meta(key), 'parHitters', 1);
     await redis.hIncrBy(K.meta(key), 'marbles', puzzle.marbles.length);
     await redis.hSetNX(K.meta(key), 'first', username);
-    await redis.zAdd(K.lb(key), { member: username, score: lbScore(tilts, clampedTime) });
+    await redis.zAdd(K.lb(key), { member: username, score: lbScore(tilts, clampedTime, clampedHints > 0) });
 
     if (snoovatar) {
       await redis.set(K.avatar(username), snoovatar);
@@ -310,9 +310,7 @@ router.get('/leaderboard', async (c) => {
     const rows: LeaderboardRow[] = await Promise.all(
       entries.map(async (e, i) => {
         const avatar = await redis.get(K.avatar(e.member));
-        const tilts = Math.floor(e.score / 10_000_000);
-        const timeMs = (e.score % 10_000_000) * 10;
-        return { rank: i + 1, username: e.member, tilts, timeMs, ...(avatar ? { avatar } : {}) };
+        return { rank: i + 1, username: e.member, ...decodeLbScore(e.score), ...(avatar ? { avatar } : {}) };
       }),
     );
 
@@ -326,8 +324,7 @@ router.get('/leaderboard', async (c) => {
           me = {
             rank: myRank + 1,
             username: context.username,
-            tilts: Math.floor(score / 10_000_000),
-            timeMs: (score % 10_000_000) * 10,
+            ...decodeLbScore(score),
             ...(avatar ? { avatar } : {}),
           };
         }

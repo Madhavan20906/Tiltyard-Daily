@@ -92,6 +92,7 @@ export type LeaderboardRow = {
   username: string;
   avatar?: string;
   tilts: number;
+  hinted?: boolean;
   timeMs: number;
 };
 

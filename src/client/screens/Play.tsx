@@ -140,7 +140,6 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     history.current = [];
     setTiltCount(0);
     setUndoCount(0);
-    setHintCount(0);
     setMoveLog([]);
     setStatus('playing');
     setMoves([]);
