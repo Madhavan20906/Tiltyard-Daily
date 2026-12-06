@@ -139,7 +139,7 @@ function Splash() {
     boxShadow: 'var(--e-2), inset 0 1px 0 rgba(255,236,200,0.14), inset 0 0 0 1px rgba(201,151,63,0.18)',
     display: 'flex', gap: 16, alignItems: 'center', justifyContent: 'center',
   };
-  const eyebrow: React.CSSProperties = { fontSize: 11, color: 'var(--walnut-300)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' };
+  const eyebrow: React.CSSProperties = { fontSize: 11, color: 'var(--walnut-text)', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' };
   const heading: React.CSSProperties = { fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 22, lineHeight: 1.15, color: 'var(--brass-100)' };
 
   // Hub post
@@ -152,7 +152,7 @@ function Splash() {
           <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={eyebrow}>Today's board</div>
             <div style={heading}>{puzzle.title}</div>
-            <div style={{ fontSize: 12, color: 'var(--walnut-300)', lineHeight: 1.45 }}>
+            <div style={{ fontSize: 12, color: 'var(--walnut-text)', lineHeight: 1.45 }}>
               Every past daily, the best community boards, and a workshop to build your own.
             </div>
             <Jar count={marbles} />
@@ -174,14 +174,14 @@ function Splash() {
           <BoardThumb code={puzzle.code} size={thumb} />
           <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={heading}>{puzzle.title}</div>
-            <div style={{ fontSize: 13, color: 'var(--walnut-300)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontSize: 13, color: 'var(--walnut-text)', display: 'flex', alignItems: 'center', gap: 6 }}>
               <Snoo url={puzzle.authorAvatar} size={20} />{puzzle.subtitle}
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 30, lineHeight: 1, color: 'var(--brass-100)' }}>{puzzle.par}</span>
-              <span style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>tilts to par</span>
+              <span style={{ fontSize: 12, color: 'var(--walnut-text)', fontWeight: 600 }}>tilts to par</span>
             </div>
-            <div style={{ fontSize: 13, color: 'var(--walnut-300)' }}>
+            <div style={{ fontSize: 13, color: 'var(--walnut-text)' }}>
               <span aria-hidden="true" style={{ color: 'var(--brass-300)' }}>♥ </span>{puzzle.likes ?? 0} likes
             </div>
           </div>
@@ -214,11 +214,11 @@ function Splash() {
           <Pips count={7} filled={pips} label={puzzle.difficulty ?? ''} />
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 30, lineHeight: 1, color: 'var(--brass-100)' }}>{puzzle.par}</span>
-            <span style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>tilts to par</span>
+            <span style={{ fontSize: 12, color: 'var(--walnut-text)', fontWeight: 600 }}>tilts to par</span>
           </div>
           <Jar count={marbles} {...(isLive ? {} : { label: 'sunk so far' })} />
           {solvers > 0 && (
-            <div style={{ fontSize: 12, color: 'var(--walnut-300)', lineHeight: 1.4 }}>
+            <div style={{ fontSize: 12, color: 'var(--walnut-text)', lineHeight: 1.4 }}>
               <strong style={{ color: 'var(--cream-text)' }}>{solvers.toLocaleString()}</strong> solved
               {parPct !== null && <> · <strong style={{ color: 'var(--brass-300)' }}>{parPct}%</strong> hit par</>}
             </div>

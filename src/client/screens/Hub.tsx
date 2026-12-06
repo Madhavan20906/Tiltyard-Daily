@@ -101,7 +101,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{
                   fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
-                  color: 'var(--walnut-300)', marginBottom: 3,
+                  color: 'var(--walnut-text)', marginBottom: 3,
                 }}>
                   Today &middot; {todayCard.label}
                 </div>
@@ -112,7 +112,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
                 }}>
                   Tiltyard Daily #{todayCard.day + 1}
                 </div>
-                <div style={{ fontSize: 13, color: 'var(--walnut-300)', marginTop: 3, fontWeight: 600 }}>
+                <div style={{ fontSize: 13, color: 'var(--walnut-text)', marginTop: 3, fontWeight: 600 }}>
                   par {todayCard.par}
                 </div>
               </div>
@@ -155,7 +155,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
                   }}
                 >
                   <BoardThumb code={day.code} size={52} day={day.day} />
-                  <div style={{ fontSize: 10, color: 'var(--walnut-300)', fontWeight: 600 }}>#{day.day + 1}</div>
+                  <div style={{ fontSize: 10, color: 'var(--walnut-text)', fontWeight: 600 }}>#{day.day + 1}</div>
                   {day.yourStars && <Stars count={day.yourStars} size={9} />}
                 </button>
               ))}

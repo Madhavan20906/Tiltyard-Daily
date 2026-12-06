@@ -31,6 +31,7 @@
   /* ── Text ── */
   --cream-text:  #F4EBD9;
   --muted-text:  #A9BBB0;
+  --walnut-text: #E2C9A6; /* secondary text on walnut cards: >= 5.3:1 on every walnut shade */
 
   /* ── Marble palette ── */
   --m-vermilion: #E2492B;
@@ -39,7 +40,7 @@
   --m-plum:      #6E3F8F;
 
   /* ── Status ── */
-  --danger-ember:  #D9542F;
+  --danger-ember:  #E66B43; /* 5.5:1 on felt-900 */
   --success-moss:  #7FB069;
 
   /* ══ WEEKDAY WOOD SPECIES ══════════════════════════════════════════════════

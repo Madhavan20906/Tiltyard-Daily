@@ -582,14 +582,13 @@ body::before {
 .ticket-stamp {
   margin-left: 6px;
   padding: 2px 8px;
-  border: 1.5px solid var(--danger-ember);
+  border: 1.5px solid #A8361A; /* deep stamp red: 5.5:1 on the paper card */
   border-radius: 4px;
-  font: 700 10px var(--font-ui);
-  letter-spacing: 0.14em;
+  font: 700 11px var(--font-ui);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--danger-ember);
+  color: #A8361A;
   transform: rotate(-4deg);
-  opacity: 0.85;
 }
 
 .eyebrow {
