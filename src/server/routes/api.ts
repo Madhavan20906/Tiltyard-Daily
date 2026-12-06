@@ -8,7 +8,7 @@ import type {
   PublishRequest, PublishResponse, ErrorResponse, TiltyardPostData, PuzzleView,
   UserStats, ResultData, CommunityStats, HintResponse,
 } from '../../shared/api.ts';
-import { refreshAvatar } from '../core/native.ts';
+import { refreshAvatar, scoreThread } from '../core/native.ts';
 import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore, decodeLbScore } from '../core/store.ts';
 import { ensureDaily } from '../core/days.ts';
 import { publishBoard, likeBoard, getHubData, runMigrations } from '../core/boards.ts';
@@ -459,6 +459,7 @@ router.post('/share', async (c) => {
     if (!(await redis.hSetNX(K.shareLock(key), username, '1'))) return c.json({ status: 'ok', alreadyShared: true });
     const hintNote = res.hints > 0 ? ` · 💡 ${res.hints} hint${res.hints === 1 ? '' : 's'}` : '';
     let targetPostId: string | undefined;
+    let threadHash = '';
 
     let text = '';
     if (key.startsWith('d')) {
@@ -475,6 +476,7 @@ router.post('/share', async (c) => {
       const streak = liveStreak(userStats, dayNumberFor(Date.now()));
 
       targetPostId = dayRaw?.['postId'];
+      threadHash = K.day(n);
       const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${res.undos === 0 && res.hints === 0 ? ' · clean solve' : hintNote}`;
       const streakLine = streak >= 2 ? `🔥 ${streak}-day streak` : '';
       const code = dayRaw?.['code'] ?? '';
@@ -488,6 +490,7 @@ router.post('/share', async (c) => {
       const title = boardRaw?.['title'] ?? 'Community Board';
       const author = boardRaw?.['author'] ?? '';
       targetPostId = boardRaw?.['postId'];
+      threadHash = K.board(boardId);
       const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${hintNote}`;
       const marbleLine = buildMarbleLine(boardRaw?.['code'] ?? '');
       text = [`Board "${title}" by u/${author}`, starLine, marbleLine].filter(Boolean).join('\n\n');
@@ -499,12 +502,15 @@ router.post('/share', async (c) => {
       await redis.hDel(K.shareLock(key), [username]);
       return c.json<ErrorResponse>({ status: 'error', message: 'No post to comment on' }, 400);
     }
+    // Score comments reply under the app's pinned scorecard thread, falling back to the post if it can't be made.
+    const thread = targetPostId && threadHash ? await scoreThread(threadHash, targetPostId) : undefined;
+    const replyTo = (thread ?? commentOn) as `t1_${string}` | `t3_${string}`;
     try {
       try {
-        await reddit.submitComment({ id: commentOn, text, runAs: 'USER' });
+        await reddit.submitComment({ id: replyTo, text, runAs: 'USER' });
         console.log(`[tiltyarddaily] event: share ${key} by ${username}: comment posted as the player`);
       } catch {
-        await reddit.submitComment({ id: commentOn, text: `u/${username} solved it:\n\n${text}`, runAs: 'APP' });
+        await reddit.submitComment({ id: replyTo, text: `u/${username} solved it:\n\n${text}`, runAs: 'APP' });
         console.log(`[tiltyarddaily] event: share ${key} by ${username}: comment posted as the app (player posting not allowed yet)`);
       }
     } catch (err) {

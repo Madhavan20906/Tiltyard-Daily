@@ -180,7 +180,7 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
             style={{ width: '100%', minHeight: 50, gap: 8 }}
           >
             {!shared && <Icon name="share" size={18} />}
-            {shared ? 'Shared to the comments' : sharing ? 'Sharing…' : 'Share scorecard to comments'}
+            {shared ? 'Score commented' : sharing ? 'Commenting…' : username ? `Comment my score as u/${username}` : 'Comment my score'}
           </button>
           <div style={{ display: 'flex', gap: 8 }}>
             <button onClick={onLeaderboard} className="btn btn-ghost" style={{ flex: 1, fontSize: 14 }}>Leaderboard</button>

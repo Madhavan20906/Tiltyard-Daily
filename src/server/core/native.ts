@@ -30,6 +30,27 @@ export async function setPostFlairText(postId: string, text: string, backgroundC
 
 export const difficultyFlairColour = (label: string): string => DIFFICULTY_FLAIR[label] ?? '#173528';
 
+const THREAD_TEXT = '🎱 **Scorecards** · finish the board and tap "Comment my score" to add yours as a reply here.';
+
+/** The app's pinned comment that score comments reply under (Reddit's rule for score sharing). Made on first share. */
+export async function scoreThread(hashKey: string, postId: string): Promise<string | undefined> {
+  const existing = await redis.hGet(hashKey, 'scoreThreadId');
+  if (existing) return existing;
+  try {
+    const comment = await reddit.submitComment({ id: postId as `t3_${string}`, text: THREAD_TEXT, runAs: 'APP' });
+    if (!(await redis.hSetNX(hashKey, 'scoreThreadId', comment.id))) {
+      await comment.delete(); // another share made the thread first
+      return (await redis.hGet(hashKey, 'scoreThreadId')) ?? undefined;
+    }
+    await comment.distinguish(true);
+    console.log(`[tiltyarddaily] score thread pinned on ${postId}: ${comment.id}`);
+    return comment.id;
+  } catch (err) {
+    console.error('[tiltyarddaily] score thread error', err);
+    return undefined;
+  }
+}
+
 /** Pins a results comment on day n's post once that day is over. Runs once per day (guarded by a flag). */
 export async function postDailyRecap(n: number, nextPostId?: string): Promise<string> {
   if (n < 0) return 'no earlier day';
@@ -48,7 +69,11 @@ export async function postDailyRecap(n: number, nextPostId?: string): Promise<st
       top, histogram, ...(nextPostId ? { nextPostId } : {}),
     });
     try {
-      const comment = await reddit.submitComment({ id: day['postId'] as `t3_${string}`, text, runAs: 'APP' });
+      // The scorecard thread becomes the results comment, so scores stay as replies under the final results.
+      const thread = day['scoreThreadId'];
+      const comment = thread
+        ? await (await reddit.getCommentById(thread as `t1_${string}`)).edit({ text })
+        : await reddit.submitComment({ id: day['postId'] as `t3_${string}`, text, runAs: 'APP' });
       await comment.distinguish(true); // pinned to the top of the thread
       await redis.hSet(K.day(n), { recapCommentId: comment.id });
       console.log(`[tiltyarddaily] recap posted for #${n + 1}: ${comment.id}`);
