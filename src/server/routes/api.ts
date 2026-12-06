@@ -8,6 +8,7 @@ import type {
   PublishRequest, PublishResponse, ErrorResponse, TiltyardPostData, PuzzleView,
   UserStats, ResultData, CommunityStats, HintResponse,
 } from '../../shared/api.ts';
+import { refreshAvatar } from '../core/native.ts';
 import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore, decodeLbScore } from '../core/store.ts';
 import { ensureDaily } from '../core/days.ts';
 import { publishBoard, likeBoard, getHubData, runMigrations } from '../core/boards.ts';
@@ -28,12 +29,7 @@ async function ensureAvatar(username: string, fromContext: string | undefined): 
   }
   const stored = await redis.get(K.avatar(username));
   if (stored) return stored === 'none' ? undefined : stored;
-  let url: string | undefined;
-  try { url = await reddit.getSnoovatarUrl(username); } catch { url = undefined; }
-  await redis.set(K.avatar(username), url ?? 'none');
-  await redis.expire(K.avatar(username), url ? 30 * 86400 : 86400);
-  console.log(`[tiltyarddaily] snoovatar for ${username}: ${url ? 'found' : 'none'}`);
-  return url;
+  return refreshAvatar(username);
 }
 
 /** Reads a stored avatar, treating the "no snoovatar" marker as none. */
@@ -484,7 +480,7 @@ router.post('/share', async (c) => {
       const code = dayRaw?.['code'] ?? '';
       const marbleLine = buildMarbleLine(code);
       text = [`Tiltyard Daily #${n + 1} · ${weekday} · ${label}`, starLine, streakLine, marbleLine]
-        .filter(Boolean).join('\n');
+        .filter(Boolean).join('\n\n');
     } else {
       const boardId = key.slice(1);
       const boardRaw = await redis.hGetAll(K.board(boardId));
@@ -494,7 +490,7 @@ router.post('/share', async (c) => {
       targetPostId = boardRaw?.['postId'];
       const starLine = `${STAR_EMOJI[res.stars - 1]}  ${res.tilts} tilts (par ${par})${hintNote}`;
       const marbleLine = buildMarbleLine(boardRaw?.['code'] ?? '');
-      text = [`Board "${title}" by u/${author}`, starLine, marbleLine].filter(Boolean).join('\n');
+      text = [`Board "${title}" by u/${author}`, starLine, marbleLine].filter(Boolean).join('\n\n');
     }
 
     // Comment on the puzzle's own post (the hub also plays today's board).
@@ -508,7 +504,7 @@ router.post('/share', async (c) => {
         await reddit.submitComment({ id: commentOn, text, runAs: 'USER' });
         console.log(`[tiltyarddaily] event: share ${key} by ${username}: comment posted as the player`);
       } catch {
-        await reddit.submitComment({ id: commentOn, text: `u/${username} solved it:\n${text}`, runAs: 'APP' });
+        await reddit.submitComment({ id: commentOn, text: `u/${username} solved it:\n\n${text}`, runAs: 'APP' });
         console.log(`[tiltyarddaily] event: share ${key} by ${username}: comment posted as the app (player posting not allowed yet)`);
       }
     } catch (err) {

@@ -1,4 +1,6 @@
 import { context, redis, reddit } from '@devvit/web/server';
+import { getDevvitConfig } from '@devvit/shared-types/server/get-devvit-config.js';
+import { UsersDefinition, type Users } from '@devvit/protos/types/devvit/plugin/redditapi/users/users_svc.js';
 import { K, decodeLbScore, parseCommunityStats } from './store.ts';
 import { recapText } from './recap.ts';
 
@@ -61,6 +63,33 @@ export async function postDailyRecap(n: number, nextPostId?: string): Promise<st
   }
 }
 
+/** The player's Reddit picture: their snoovatar, else the profile icon Reddit shows next to their name.
+ *  getSnoovatarUrl comes back empty for some accounts that do have an avatar, so the profile data is the fallback. */
+export async function lookupAvatar(username: string): Promise<{ url?: string; source: string }> {
+  try {
+    const url = await reddit.getSnoovatarUrl(username);
+    if (url) return { url, source: 'snoovatar' };
+  } catch { /* try the profile next */ }
+  try {
+    // shortcut: @devvit/web has no public field for the profile picture; switch to it if one is added.
+    const about = await getDevvitConfig().use<Users>(UsersDefinition).UserAbout({ username }, context.metadata);
+    const raw = about.data?.snoovatarImg || about.data?.iconImg;
+    if (raw) return { url: raw.replace(/&amp;/g, '&'), source: about.data?.snoovatarImg ? 'profile snoovatar' : 'profile icon' };
+  } catch (err) {
+    return { source: `none (profile lookup failed: ${String(err).slice(0, 80)})` };
+  }
+  return { source: 'none' };
+}
+
+/** Looks the avatar up and stores it: 30 days when found, a 'none' marker for a day when not. */
+export async function refreshAvatar(username: string): Promise<string | undefined> {
+  const { url, source } = await lookupAvatar(username);
+  await redis.set(K.avatar(username), url ?? 'none');
+  await redis.expire(K.avatar(username), url ? 30 * 86400 : 86400);
+  console.log(`[tiltyarddaily] snoovatar for ${username}: ${url ? `found (${source})` : source}`);
+  return url;
+}
+
 /** Mod health check: re-applies and reads back post flair, makes sure yesterday's results comment is pinned,
  *  and checks the avatar lookup. Every line is also logged, so it can be read with `devvit logs`. */
 export async function healthCheck(today: number, username: string | undefined): Promise<string[]> {
@@ -96,9 +125,8 @@ export async function healthCheck(today: number, username: string | undefined): 
   }
 
   if (username) {
-    let url: string | undefined;
-    try { url = await reddit.getSnoovatarUrl(username); } catch { url = undefined; }
-    say(`your snoovatar: ${url ? 'found OK' : 'Reddit returned none'}`);
+    const url = await refreshAvatar(username); // also clears a stale 'none' marker
+    say(`your avatar: ${url ? 'found OK' : 'Reddit returned none'}`);
   }
   return out;
 }
