@@ -16,10 +16,35 @@ import { setStreakFlair } from '../core/flair.ts';
 
 const router = new Hono();
 
+/**
+ * Stores the player's snoovatar for 30 days. context.snoovatar is experimental and often empty, so fall back to
+ * reddit.getSnoovatarUrl; a player with no snoovatar is remembered for a day so we don't ask Reddit on every load.
+ */
+async function ensureAvatar(username: string, fromContext: string | undefined): Promise<string | undefined> {
+  if (fromContext) {
+    await redis.set(K.avatar(username), fromContext);
+    await redis.expire(K.avatar(username), 30 * 86400);
+    return fromContext;
+  }
+  const stored = await redis.get(K.avatar(username));
+  if (stored) return stored === 'none' ? undefined : stored;
+  let url: string | undefined;
+  try { url = await reddit.getSnoovatarUrl(username); } catch { url = undefined; }
+  await redis.set(K.avatar(username), url ?? 'none');
+  await redis.expire(K.avatar(username), url ? 30 * 86400 : 86400);
+  return url;
+}
+
+/** Reads a stored avatar, treating the "no snoovatar" marker as none. */
+async function storedAvatar(username: string): Promise<string | undefined> {
+  const v = await redis.get(K.avatar(username));
+  return v && v !== 'none' ? v : undefined;
+}
+
 /** Adds the first solver's snoovatar, when we have it, so "First to sink" can show their face. */
 async function withFirstAvatar(c: CommunityStats): Promise<CommunityStats> {
   if (!c.first) return c;
-  const url = await redis.get(K.avatar(c.first));
+  const url = await storedAvatar(c.first);
   return url ? { ...c, firstAvatar: url } : c;
 }
 
@@ -64,9 +89,8 @@ router.get('/init', async (c) => {
       } catch { /* fallback hub */ }
     }
 
-    if (username && snoovatar) {
-      await redis.set(K.avatar(username), snoovatar);
-      await redis.expire(K.avatar(username), 30 * 86400);
+    if (username) {
+      try { await ensureAvatar(username, snoovatar); } catch (err) { console.error('[tiltyarddaily] avatar error', err); }
     }
 
     let puzzle: PuzzleView | undefined;
@@ -114,7 +138,7 @@ router.get('/init', async (c) => {
           title: raw['title'] ?? 'Community Board',
           subtitle: `by u/${raw['author'] ?? ''}`,
           ...(raw['author'] !== undefined ? { author: raw['author'] } : {}),
-          ...(raw['author'] ? await redis.get(K.avatar(raw['author'])).then(u => (u ? { authorAvatar: u } : {})) : {}),
+          ...(raw['author'] ? await storedAvatar(raw['author']).then(u => (u ? { authorAvatar: u } : {})) : {}),
           likes: likeScore ?? 0,
           ...(liked ? { liked } : {}),
         };
@@ -286,10 +310,7 @@ router.post('/complete', async (c) => {
     await redis.hSetNX(K.meta(key), 'first', username);
     await redis.zAdd(K.lb(key), { member: username, score: lbScore(tilts, clampedTime, clampedHints > 0) });
 
-    if (snoovatar) {
-      await redis.set(K.avatar(username), snoovatar);
-      await redis.expire(K.avatar(username), 30 * 86400);
-    }
+    const myAvatar = await ensureAvatar(username, snoovatar).catch(() => undefined);
 
     const userRaw = await redis.hGetAll(K.user(username));
     const userStats = parseUserStats(userRaw ?? {});
@@ -322,7 +343,6 @@ router.post('/complete', async (c) => {
 
     const metaRaw = await redis.hGetAll(K.meta(key));
     const community = await withFirstAvatar(parseCommunityStats(metaRaw ?? {}));
-    const myAvatar = snoovatar ?? (await redis.get(K.avatar(username))) ?? undefined;
     try {
       await realtime.send(`tiltyarddaily_${key}`, {
         u: username, tilts, stars, solvers: community.solvers, marbles: community.marbles,
@@ -393,7 +413,7 @@ router.get('/leaderboard', async (c) => {
     const entries = await redis.zRange(K.lb(key), 0, 19, { by: 'rank' });
     const rows: LeaderboardRow[] = await Promise.all(
       entries.map(async (e, i) => {
-        const avatar = await redis.get(K.avatar(e.member));
+        const avatar = await storedAvatar(e.member);
         return { rank: i + 1, username: e.member, ...decodeLbScore(e.score), ...(avatar ? { avatar } : {}) };
       }),
     );
@@ -404,7 +424,7 @@ router.get('/leaderboard', async (c) => {
       if (myRank !== null && myRank !== undefined && myRank >= 20) {
         const score = await redis.zScore(K.lb(key), context.username);
         if (score !== null && score !== undefined) {
-          const avatar = await redis.get(K.avatar(context.username));
+          const avatar = await storedAvatar(context.username);
           me = {
             rank: myRank + 1,
             username: context.username,
@@ -562,10 +582,7 @@ router.post('/board/publish', async (c) => {
 
     if ((await redis.incrBy(rlKey, 1)) === 1) await redis.expire(rlKey, 86400);
 
-    if (context.snoovatar) {
-      await redis.set(K.avatar(username), context.snoovatar);
-      await redis.expire(K.avatar(username), 30 * 86400);
-    }
+    await ensureAvatar(username, context.snoovatar).catch(() => undefined);
 
     const { boardId, postId } = await publishBoard({
       code, title: trimTitle, solution, authorTilts, author: username, par,

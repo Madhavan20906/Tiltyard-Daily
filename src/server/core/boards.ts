@@ -78,7 +78,7 @@ export async function likeBoard(
 
 async function authorAvatar(author: string | undefined): Promise<{ authorAvatar?: string }> {
   const url = author ? await redis.get(K.avatar(author)) : undefined;
-  return url ? { authorAvatar: url } : {};
+  return url && url !== 'none' ? { authorAvatar: url } : {}; // 'none' = player has no snoovatar
 }
 
 export async function getHubData(username?: string): Promise<HubResponse> {
