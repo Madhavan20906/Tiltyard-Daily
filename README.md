@@ -6,6 +6,7 @@ Tiltyard Daily is a daily tilt-maze puzzle built for Reddit with Devvit Web. Eve
 
 The twist is that **every marble moves at once**. Tilting to bring one marble home also moves the others, so each board is a short puzzle about order and timing, not reflexes. A Monday board takes about a minute; a Sunday board takes real thought.
 
+- **App:** [developers.reddit.com/apps/tiltyarddaily](https://developers.reddit.com/apps/tiltyarddaily)
 - **Play it:** [r/tiltyarddaily_dev](https://www.reddit.com/r/tiltyarddaily_dev/) (the hub post: <https://www.reddit.com/r/tiltyarddaily_dev/comments/1ycnz2t/>)
 - **Source:** <https://github.com/Madhavan20906/Tiltyard-Daily>
 - **License:** [MIT](LICENSE)
