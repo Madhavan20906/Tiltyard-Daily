@@ -67,8 +67,9 @@ export function formatDay(n: number): string {
   return `${weekday} · ${month} ${day}`;
 }
 
-export function starsFor(tilts: number, par: number): 1 | 2 | 3 {
-  if (tilts <= par) return 3;
+/** 3 stars means you matched par on your own; any hint caps the solve at 2. */
+export function starsFor(tilts: number, par: number, hints = 0): 1 | 2 | 3 {
+  if (tilts <= par && hints === 0) return 3;
   if (tilts <= par + 2) return 2;
   return 1;
 }

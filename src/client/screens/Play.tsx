@@ -23,11 +23,13 @@ type PlayProps = {
   onHowTo?: () => void;
   banner?: React.ReactNode;
   backLabel?: string;
+  initialHints?: number; // hints already taken on this board (server record), so leaving and returning can't reset them
+  fetchHint?: (moves: string) => Promise<{ dir: Dir | null; hints: number } | null>; // server-recorded hints; local search when absent
 };
 
 type PlayStatus = 'playing' | 'animating' | 'failed' | 'won';
 
-export function Play({ puzzle, par, title, subtitle, day, existingResult, onComplete, onBack, onLeaderboard, onHowTo, banner, backLabel = 'Back to the yard' }: PlayProps) {
+export function Play({ puzzle, par, title, subtitle, day, existingResult, onComplete, onBack, onLeaderboard, onHowTo, banner, backLabel = 'Back to the yard', initialHints = 0, fetchHint }: PlayProps) {
   const holes = useMemo(() => holeIndexMap(puzzle), [puzzle]);
   const wood = woodForDay(day);
   const [status, setStatus] = useState<PlayStatus>('playing');
@@ -36,7 +38,8 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
   const [moves, setMoves] = useState<MarbleMove[]>([]);
   const [tiltCount, setTiltCount] = useState(0);
   const [undoCount, setUndoCount] = useState(0);
-  const [hintCount, setHintCount] = useState(0);
+  const [hintCount, setHintCount] = useState(initialHints);
+  const [hinting, setHinting] = useState(false);
   const [hintDir, setHintDir] = useState<Dir | null>(null);
   const [noHint, setNoHint] = useState(false);
   const [muted, setMuted] = useState(sound.muted);
@@ -44,6 +47,8 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
   const [moveLog, setMoveLog] = useState<string[]>([]);
 
   const history = useRef<State[]>([]);
+  const logRef = useRef<string[]>([]);
+  logRef.current = moveLog;
   const startTime = useRef(Date.now());
   const bufferedDir = useRef<Dir | null>(null);
   const reducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -152,13 +157,25 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
     startTime.current = Date.now();
   }, [puzzle, status]);
 
-  const handleHint = useCallback(() => {
-    if (status !== 'playing') return;
-    const dir = hintFrom(puzzle, state);
-    setHintDir(dir);
-    setNoHint(dir === null);
-    if (dir) setHintCount(h => h + 1); // a dead end gives no advice, so it costs no hint
-  }, [status, puzzle, state]);
+  const handleHint = useCallback(async () => {
+    if (status !== 'playing' || hinting) return;
+    if (!fetchHint) {
+      const dir = hintFrom(puzzle, state);
+      setHintDir(dir);
+      setNoHint(dir === null);
+      if (dir) setHintCount(h => h + 1); // a dead end gives no advice, so it costs no hint
+      return;
+    }
+    setHinting(true);
+    const sent = moveLog.join('');
+    const r = await fetchHint(sent).catch(() => null);
+    setHinting(false);
+    if (!r) return; // no hint arrived, so none is counted
+    setHintCount(r.hints);
+    if (logRef.current.join('') !== sent) return; // the board moved while asking; that arrow would point the wrong way
+    setHintDir(r.dir);
+    setNoHint(r.dir === null);
+  }, [status, hinting, fetchHint, puzzle, state, moveLog]);
 
   const toggleMute = useCallback(() => {
     const next = !muted;
@@ -240,7 +257,7 @@ export function Play({ puzzle, par, title, subtitle, day, existingResult, onComp
           <Icon name="reset" />
           <span className="ctrl-btn-label">Reset</span>
         </button>
-        <button onClick={handleHint} className="ctrl-btn" disabled={status !== 'playing'}>
+        <button onClick={handleHint} className="ctrl-btn" disabled={status !== 'playing' || hinting}>
           <Icon name="hint" />
           <span className="ctrl-btn-label">Hint{hintCount > 0 ? ` · ${hintCount}` : ''}</span>
         </button>

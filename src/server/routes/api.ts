@@ -6,15 +6,13 @@ import { dayNumberFor, msUntilNextDay, starsFor, WEEKDAY_NAMES, DIFFICULTY_PIPS,
 import type {
   InitResponse, CompleteRequest, CompleteResponse, LeaderboardResponse, LeaderboardRow,
   PublishRequest, PublishResponse, ErrorResponse, TiltyardPostData, PuzzleView,
-  UserStats, ResultData, CommunityStats,
+  UserStats, ResultData, CommunityStats, HintResponse,
 } from '../../shared/api.ts';
 import { K, liveStreak, parseUserStats, parseCommunityStats, lbScore, decodeLbScore } from '../core/store.ts';
 import { ensureDaily } from '../core/days.ts';
 import { publishBoard, likeBoard, getHubData, runMigrations } from '../core/boards.ts';
 import { setStreakFlair } from '../core/flair.ts';
 
-// suppress unused import warning — hintFrom used by future /hint endpoint
-void (hintFrom as unknown);
 
 const router = new Hono();
 
@@ -107,6 +105,7 @@ router.get('/init', async (c) => {
 
     let stats: UserStats | undefined;
     let result: ResultData | undefined;
+    let hintsUsed = 0;
     let seenTutorial = false;
 
     if (username) {
@@ -117,6 +116,7 @@ router.get('/init', async (c) => {
         seenTutorial = userRaw['tutorial'] === '1';
       }
       if (puzzle) {
+        hintsUsed = parseInt((await redis.hGet(K.hints(puzzle.key), username)) ?? '0', 10);
         const resRaw = await redis.hGet(K.res(puzzle.key), username);
         if (resRaw) {
           const r = JSON.parse(resRaw) as ResultData;
@@ -170,6 +170,7 @@ router.get('/init', async (c) => {
       ...(community !== undefined ? { community } : {}),
       ...(histogram !== undefined ? { histogram } : {}),
       ...(pick !== undefined ? { pick } : {}),
+      ...(hintsUsed > 0 ? { hintsUsed } : {}),
       seenTutorial,
     });
   } catch (err) {
@@ -189,7 +190,7 @@ router.post('/complete', async (c) => {
     const body = await c.req.json<CompleteRequest>();
     const { key, moves, timeMs, undos, hints } = body;
 
-    if (!/^[UDLR]{1,200}$/.test(moves)) {
+    if (typeof key !== 'string' || typeof moves !== 'string' || !/^[UDLR]{1,999}$/.test(moves)) {
       return c.json<ErrorResponse>({ status: 'error', message: 'Invalid moves' }, 400);
     }
 
@@ -227,10 +228,16 @@ router.post('/complete', async (c) => {
     }
 
     const tilts = res.effective;
-    const clampedTime = Math.max(500, Math.min(timeMs, 86400_000));
-    const clampedUndos = Math.max(0, Math.min(undos, 9999));
-    const clampedHints = Math.max(0, Math.min(hints ?? 0, 999));
-    const stars = starsFor(tilts, par!);
+    // The server's own clock times the solve: from the first time this player opened the board until now.
+    // shortcut: if the start record is missing (its request failed), the device's time is used, capped the same way.
+    const startedAt = parseInt((await redis.hGet(K.start(key), username)) ?? '0', 10);
+    const elapsed = startedAt > 0 ? Date.now() - startedAt : Number(timeMs) || 0;
+    const clampedTime = Math.max(500, Math.min(elapsed, 86400_000));
+    const clampedUndos = Math.max(0, Math.min(Number(undos) || 0, 9999));
+    // Hints can only go up: the server's record of hints it handed out wins over a lower number from the device.
+    const serverHints = parseInt((await redis.hGet(K.hints(key), username)) ?? '0', 10);
+    const clampedHints = Math.max(serverHints, Math.min(Math.max(0, Number(hints) || 0), 999));
+    const stars = starsFor(tilts, par!, clampedHints);
 
     const resData = { tilts, timeMs: clampedTime, stars, undos: clampedUndos, hints: clampedHints, shared: false };
     // hSetNX makes check-and-save one step, so a double-tapped final move cannot count twice.
@@ -242,7 +249,7 @@ router.post('/complete', async (c) => {
       const community = parseCommunityStats(metaRaw ?? {});
       const histRaw = await redis.hGetAll(K.hist(key));
       return c.json<CompleteResponse>({
-        status: 'ok', tilts: ex.tilts, stars: ex.stars, newBest: false,
+        status: 'ok', tilts: ex.tilts, timeMs: ex.timeMs, hints: ex.hints ?? 0, stars: ex.stars, newBest: false,
         rank, community, histogram: parseHistogram(histRaw ?? {}),
       });
     }
@@ -298,12 +305,53 @@ router.post('/complete', async (c) => {
     const histRaw = await redis.hGetAll(K.hist(key));
 
     return c.json<CompleteResponse>({
-      status: 'ok', tilts, stars, newBest: true,
+      status: 'ok', tilts, timeMs: clampedTime, hints: clampedHints, stars, newBest: true,
       rank, community, histogram: parseHistogram(histRaw ?? {}),
     });
   } catch (err) {
     console.error('[tiltyard] /complete error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to record result' }, 500);
+  }
+});
+
+// --- POST /api/start --- records when this player first opened the board, so the server can time the solve.
+router.post('/start', async (c) => {
+  try {
+    const { username } = context;
+    const { key } = await c.req.json<{ key: string }>();
+    if (username && typeof key === 'string' && /^[db][0-9a-z]+$/.test(key)) {
+      await redis.hSetNX(K.start(key), username, String(Date.now())); // first open only; later opens keep the clock
+    }
+    return c.json({ status: 'ok' });
+  } catch (err) {
+    console.error('[tiltyard] /start error', err);
+    return c.json({ status: 'ok' });
+  }
+});
+
+// --- POST /api/hint --- the server works out the hint, so every hint is recorded and cannot be undone by leaving.
+router.post('/hint', async (c) => {
+  try {
+    const { username } = context;
+    if (!username) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to use hints' }, 401);
+    const { key, moves } = await c.req.json<{ key: string; moves: string }>();
+    if (typeof key !== 'string' || typeof moves !== 'string' || !/^[UDLR]{0,999}$/.test(moves)) {
+      return c.json<ErrorResponse>({ status: 'error', message: 'Invalid request' }, 400);
+    }
+    const code = key.startsWith('d')
+      ? await redis.hGet(K.day(parseInt(key.slice(1), 10)), 'code')
+      : key.startsWith('b') ? await redis.hGet(K.board(key.slice(1)), 'code') : undefined;
+    if (!code) return c.json<ErrorResponse>({ status: 'error', message: 'Puzzle not found' }, 404);
+
+    const puzzle = decodePuzzle(code);
+    const at = replay(puzzle, moves);
+    const dir = at.fell || at.won ? null : hintFrom(puzzle, at.state);
+    let hints = parseInt((await redis.hGet(K.hints(key), username)) ?? '0', 10);
+    if (dir) hints = await redis.hIncrBy(K.hints(key), username, 1); // a dead end gives no advice, so it costs nothing
+    return c.json<HintResponse>({ status: 'ok', dir, hints });
+  } catch (err) {
+    console.error('[tiltyard] /hint error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: 'Hint failed' }, 500);
   }
 });
 
@@ -466,7 +514,7 @@ router.post('/board/publish', async (c) => {
     const err = validatePuzzle(puzzle);
     if (err) return c.json<ErrorResponse>({ status: 'error', message: `Invalid board: ${err}` }, 400);
 
-    if (!/^[UDLR]{1,200}$/.test(solution)) {
+    if (typeof solution !== 'string' || !/^[UDLR]{1,999}$/.test(solution)) {
       return c.json<ErrorResponse>({ status: 'error', message: 'Beat the board first to publish' }, 400);
     }
     const r = replay(puzzle, solution);

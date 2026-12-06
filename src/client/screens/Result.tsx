@@ -76,7 +76,7 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
               <Stars count={result.stars} animate size={30} tone="paper" />
-              <span className="ticket-verdict">{VERDICT[result.stars]}</span>
+              <span className="ticket-verdict">{result.hints > 0 ? 'Solved with hints' : VERDICT[result.stars]}</span>
             </div>
 
             <div className="ticket-perf" aria-hidden="true" />
@@ -121,6 +121,10 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
               )}
             </div>
           </section>
+
+          {result.hints > 0 && (
+            <p className="login-note">Hinted solves top out at 2 stars, don't count toward hit par, and rank after every solve made without hints.</p>
+          )}
 
           {!username && (
             <p className="login-note">Log in to Reddit to keep your streak and appear on the leaderboard.</p>

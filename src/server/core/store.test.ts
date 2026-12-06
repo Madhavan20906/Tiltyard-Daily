@@ -8,3 +8,11 @@ it('ranks every unhinted solve above any hinted one, and decodes both', () => {
   assert.deepEqual(decodeLbScore(lbScore(7, 12_340, true)), { tilts: 7, timeMs: 12_340, hinted: true });
   assert.deepEqual(decodeLbScore(lbScore(7, 12_340)), { tilts: 7, timeMs: 12_340, hinted: false });
 });
+
+it('orders hint-free first, then fewer tilts, then faster time, at the largest allowed values too', () => {
+  const worstHintFree = lbScore(999, 86_400_000);
+  const bestHinted = lbScore(1, 500, true);
+  assert.ok(worstHintFree < bestHinted);
+  assert.ok(lbScore(9, 86_400_000) < lbScore(10, 500)); // tilts beat time
+  assert.ok(lbScore(10, 30_000) < lbScore(10, 30_010)); // 10 ms resolution
+});

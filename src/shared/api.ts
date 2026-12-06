@@ -67,20 +67,25 @@ export type InitResponse = {
   community?: CommunityStats;
   histogram?: Record<string, number>;
   pick?: PickInfo;
+  hintsUsed?: number; // hints this player has taken on this board, as the server recorded them
   seenTutorial: boolean;
 };
 
 export type CompleteRequest = {
   key: string;
   moves: string;
-  timeMs: number;
+  timeMs: number; // only a fallback; the server times the solve itself
   undos: number;
-  hints: number;
+  hints: number; // the server uses the larger of this and its own record
 };
+
+export type HintResponse = { status: 'ok'; dir: 'U' | 'D' | 'L' | 'R' | null; hints: number };
 
 export type CompleteResponse = {
   status: 'ok';
   tilts: number;
+  timeMs: number;
+  hints: number;
   stars: 1 | 2 | 3;
   newBest: boolean;
   rank: number;

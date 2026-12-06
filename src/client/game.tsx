@@ -2,8 +2,8 @@ import { StrictMode, useState, useEffect, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, navigateToPost, showLoginPrompt, showToast } from '@devvit/web/client';
 import type { InitResponse, ResultData, CommunityStats } from '../shared/api.ts';
-import { initPost, completeBoard, shareResult, markTutorialDone } from './lib/api.ts';
-import { decodePuzzle } from '../shared/engine.ts';
+import { initPost, completeBoard, shareResult, markTutorialDone, startBoard, getHint } from './lib/api.ts';
+import { decodePuzzle, type Dir } from '../shared/engine.ts';
 import { starsFor } from '../shared/daily.ts';
 import { Tutorial } from './screens/Tutorial.tsx';
 import { Play } from './screens/Play.tsx';
@@ -58,6 +58,21 @@ function App() {
     }).catch(() => setError('Could not reach server'));
   }, []);
 
+  // Tell the server the first time this player opens the board, so it can time the solve itself.
+  const playKey = screen.name === 'play' && context.username ? initData?.puzzle?.key : undefined;
+  useEffect(() => {
+    if (playKey) startBoard(playKey).catch(() => { /* the device's time is the fallback */ });
+  }, [playKey]);
+
+  const fetchHint = useCallback(async (moves: string): Promise<{ dir: Dir | null; hints: number } | null> => {
+    const key = initData?.puzzle?.key;
+    if (!key) return null;
+    const r = await getHint(key, moves);
+    if (r.status !== 'ok') { showToast(r.message); return null; }
+    setInitData(d => d ? { ...d, hintsUsed: r.hints } : d);
+    return { dir: r.dir, hints: r.hints };
+  }, [initData?.puzzle?.key]);
+
   const handleTutorialDone = useCallback(async () => {
     await markTutorialDone().catch(() => { /* ignore */ });
     if (initData) {
@@ -73,7 +88,7 @@ function App() {
 
     if (!context.username) {
       // Logged out — show result without saving
-      const stars = starsFor(tilts, puzzle.par);
+      const stars = starsFor(tilts, puzzle.par, hints);
       setScreen({
         name: 'result',
         result: { tilts, timeMs, stars, undos, hints, shared: false },
@@ -88,7 +103,7 @@ function App() {
       // A practice replay returns the stored score; show the official result, not this run's time and hints.
       const result: ResultData = !r.newBest && initData?.result
         ? { ...initData.result, rank: r.rank }
-        : { tilts: r.tilts, timeMs, stars: r.stars, undos, hints, shared: false, rank: r.rank };
+        : { tilts: r.tilts, timeMs: r.timeMs, stars: r.stars, undos, hints: r.hints, shared: false, rank: r.rank };
       setInitData(d => d ? { ...d, result, community: r.community, histogram: r.histogram } : d);
       setScreen({ name: 'result', result, community: r.community, histogram: r.histogram });
       return;
@@ -96,7 +111,7 @@ function App() {
     // Server error or rejection: still show the player their local result.
     setScreen({
       name: 'result',
-      result: { tilts, timeMs, stars: starsFor(tilts, puzzle.par), undos, hints, shared: false },
+      result: { tilts, timeMs, stars: starsFor(tilts, puzzle.par, hints), undos, hints, shared: false },
       community: initData?.community ?? { solvers: 0, parHitters: 0, marbles: 0 },
       histogram: {},
     });
@@ -198,6 +213,8 @@ function App() {
         subtitle={puzzle.subtitle}
         {...(puzzle.day !== undefined ? { day: puzzle.day } : {})}
         existingResult={initData.result ?? null}
+        initialHints={initData.hintsUsed ?? 0}
+        {...(context.username ? { fetchHint } : {})}
         onComplete={handleComplete}
         onBack={() => setScreen({ name: 'hub' })}
         onLeaderboard={() => setScreen({ name: 'leaderboard' })}

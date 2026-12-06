@@ -18,3 +18,13 @@ it('every daily board in a week is fair', () => {
     assert.ok(g.par >= spec.parMin && g.par <= spec.parMax, `day ${n} par within weekday range`);
   }
 });
+
+it('caps hinted solves at 2 stars, whatever the tilts', async () => {
+  const { starsFor } = await import('./daily.ts');
+  assert.equal(starsFor(10, 10), 3);
+  assert.equal(starsFor(10, 10, 10), 2); // at par, but with hints
+  assert.equal(starsFor(8, 10, 1), 2);  // under par, but with a hint
+  assert.equal(starsFor(12, 10, 3), 2);
+  assert.equal(starsFor(13, 10), 1);
+  assert.equal(starsFor(13, 10, 2), 1);
+});

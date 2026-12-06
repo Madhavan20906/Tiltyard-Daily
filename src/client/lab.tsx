@@ -92,7 +92,7 @@ function App() {
   }
   return (
     <Result
-      result={{ tilts: g.par + 1, timeMs: 74_000, stars: 2, undos: 0, hints: 0, shared: false, rank: 41 }}
+      result={{ tilts: g.par + 1, timeMs: 74_000, stars: 2, undos: 0, hints: parseInt(params.get('hints') ?? '0', 10), shared: false, rank: 41 }}
       community={{ solvers: 1284, parHitters: 503, marbles: 3100, first: 'marble_mason' }}
       histogram={{ [g.par - 1]: 40, [g.par]: 463, [g.par + 1]: 380, [g.par + 2]: 210, [g.par + 3]: 120, [g.par + 4]: 71 }}
       puzzle={{ key: `d${day}`, kind: 'daily', code: g.code, par: g.par, title, subtitle, day }}

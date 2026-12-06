@@ -88,9 +88,9 @@ export async function getHubData(username?: string): Promise<HubResponse> {
       if (username) {
         const resRaw = await redis.hGet(`res:d${n}`, username);
         if (resRaw) {
-          const res = JSON.parse(resRaw) as { tilts: number };
+          const res = JSON.parse(resRaw) as { tilts: number; hints?: number };
           const par = parseInt(raw['par'] ?? '0', 10);
-          yourStars = starsFor(res.tilts, par);
+          yourStars = starsFor(res.tilts, par, res.hints ?? 0);
         }
       }
       days.push({
@@ -169,10 +169,18 @@ export async function recountParHitters(): Promise<string> {
   }
   let summary = `no results for today (d${today})`;
   for (const { key, par } of keys) {
-    const results = Object.values((await redis.hGetAll(K.res(key))) ?? {}).flatMap(raw => {
-      try { return [JSON.parse(raw) as { tilts: number; hints?: number }]; } catch { return []; }
+    const results = Object.entries((await redis.hGetAll(K.res(key))) ?? {}).flatMap(([user, raw]) => {
+      try { return [{ user, ...(JSON.parse(raw) as { tilts: number; hints?: number; stars: number }) }]; } catch { return []; }
     });
     if (results.length === 0) continue;
+    // Bring stored stars in line with the rule that a hinted solve tops out at 2 stars.
+    for (const r of results) {
+      const stars = starsFor(r.tilts, par, r.hints ?? 0);
+      if (stars === r.stars) continue;
+      const { user, ...saved } = r;
+      await redis.hSet(K.res(key), { [user]: JSON.stringify({ ...saved, stars }) });
+      if (r.stars === 3) await redis.hIncrBy(K.user(user), 'threeStars', -1);
+    }
     const hitters = results.filter(r => r.tilts <= par && !r.hints).length;
     await redis.hSet(K.meta(key), { parHitters: String(hitters) });
     if (key === `d${today}`) {
@@ -182,14 +190,14 @@ export async function recountParHitters(): Promise<string> {
   return summary;
 }
 
-/** Runs the recount once per install: the first request after deploy claims the flag. */
+/** Runs the recount (hit-par counts and hinted stars) once per version bump of the flag: the first request after deploy claims the flag. */
 export async function runMigrations(): Promise<void> {
-  if (!(await redis.hSetNX('migrations', 'parHitters-v1', String(Date.now())))) return;
+  if (!(await redis.hSetNX('migrations', 'parHitters-v2', String(Date.now())))) return;
   try {
     await recountParHitters();
     console.log('[tiltyard] parHitters recount done');
   } catch (err) {
     console.error('[tiltyard] parHitters recount error', err);
-    await redis.hDel('migrations', ['parHitters-v1']); // let the next request retry
+    await redis.hDel('migrations', ['parHitters-v2']); // let the next request retry
   }
 }

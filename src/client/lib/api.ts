@@ -1,6 +1,6 @@
 import type {
   InitResponse, CompleteRequest, CompleteResponse, LeaderboardResponse,
-  PublishRequest, PublishResponse, HubResponse, ErrorResponse,
+  PublishRequest, PublishResponse, HubResponse, ErrorResponse, HintResponse,
 } from '../../shared/api.ts';
 
 async function post<T>(path: string, body?: unknown): Promise<T> {
@@ -23,6 +23,14 @@ export async function initPost(): Promise<InitResponse> {
 
 export async function completeBoard(req: CompleteRequest): Promise<CompleteResponse> {
   return post('/api/complete', req);
+}
+
+export async function startBoard(key: string): Promise<void> {
+  await post('/api/start', { key });
+}
+
+export async function getHint(key: string, moves: string): Promise<HintResponse | ErrorResponse> {
+  return post('/api/hint', { key, moves });
 }
 
 export async function getLeaderboard(key: string): Promise<LeaderboardResponse> {
