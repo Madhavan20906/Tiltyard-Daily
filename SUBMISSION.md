@@ -22,7 +22,10 @@ A new board posts every day at 00:00 UTC, generated fresh by a custom determinis
 - **Live solve ticker**: Right on the feed card, "u/name just sank it in 7 tilts" appears as people solve, with today's solver count and the share who hit par.
 - **Leaderboard & Histogram**: See how you rank against all solvers, the distribution of tilt counts across the community, and "first to sink today: u/name."
 - **Spoiler-free share**: One tap posts a comment with stars, tilts vs par, streak, and marble emojis — never the solution path.
-- **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair. Mods can disable via settings.
+- **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair, and resets when a streak breaks so it is never stale. Mods can disable via settings.
+- **Pinned daily results**: When a day ends, the app pins a results comment on its post: solvers, % hit par without hints, most common score, top 3 with times and 💡 marks, and a link to today's board.
+- **Post flair**: Each daily is flaired with its difficulty (Gentle → Gauntlet); community boards and the hub get their own flair.
+- **Snoovatars**: On the leaderboard, the live solve ticker, "First to sink", and community board authors.
 - **Archive**: Every past daily remains its own post, playable forever.
 
 **Visual craft:**  
@@ -34,7 +37,8 @@ The board looks like a crafted wooden object — walnut frame, maple playfield w
 - **Scheduler**: Daily board generation at midnight UTC + hourly safety re-run
 - **Realtime**: Live marble jar count with drop animation
 - **Reddit posts & comments**: Workshop boards become their own posts; spoiler-free result comments (requested with `runAs:'USER'`, which Reddit honours once the app is approved)
-- **Flair**: Streak flair + Architect flair via `reddit.setUserFlair`
+- **Flair**: Streak + Architect user flair via `reddit.setUserFlair`; difficulty post flair via `reddit.setPostFlair`
+- **Pinned comments**: daily results comment posted with `runAs:'APP'` and pinned with `distinguish(true)`
 - **Settings**: Mod controls for streak flair, stickying, and workshop access
 - **Menu actions**: Mod tools for posting daily boards and managing community picks
 - **Server-side verification**: Every submitted solution verified via `replay()` — the client tilt count is never trusted

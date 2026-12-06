@@ -6,6 +6,7 @@ import { BoardThumb } from '../components/BoardThumb.tsx';
 import { Jar } from '../components/Jar.tsx';
 import { Stars } from '../components/Stars.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { Snoo } from '../components/Snoo.tsx';
 import { Stats } from './Stats.tsx';
 
 type HubProps = { onPlay: () => void; onBuild: () => void; marbles?: number; stats?: UserStats };
@@ -215,8 +216,8 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
                 }}>
                   {board.title}
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--muted-text)', marginTop: 1 }}>
-                  by u/{board.author} &middot; par {board.par}
+                <div style={{ fontSize: 11, color: 'var(--muted-text)', marginTop: 1, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <Snoo url={board.authorAvatar} size={16} />by u/{board.author} &middot; par {board.par}
                 </div>
               </div>
               <button

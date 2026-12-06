@@ -7,6 +7,7 @@ import { BoardThumb } from './components/BoardThumb.tsx';
 import { Pips } from './components/Pips.tsx';
 import { Jar } from './components/Jar.tsx';
 import { Stars } from './components/Stars.tsx';
+import { Snoo } from './components/Snoo.tsx';
 import { useRealtime } from './lib/useRealtime.ts';
 import { formatCountdown } from './lib/format.ts';
 import { DIFFICULTY_PIPS } from '../shared/daily.ts';
@@ -173,7 +174,9 @@ function Splash() {
           <BoardThumb code={puzzle.code} size={thumb} />
           <div style={{ flex: 1, maxWidth: 240, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={heading}>{puzzle.title}</div>
-            <div style={{ fontSize: 13, color: 'var(--walnut-300)' }}>{puzzle.subtitle}</div>
+            <div style={{ fontSize: 13, color: 'var(--walnut-300)', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Snoo url={puzzle.authorAvatar} size={20} />{puzzle.subtitle}
+            </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
               <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 30, lineHeight: 1, color: 'var(--brass-100)' }}>{puzzle.par}</span>
               <span style={{ fontSize: 12, color: 'var(--walnut-300)', fontWeight: 600 }}>tilts to par</span>
@@ -220,11 +223,15 @@ function Splash() {
 
       <div aria-live="polite" style={{ minHeight: 18, textAlign: 'center', fontSize: 12, color: 'var(--muted-text)' }}>
         {lastSolve ? (
-          <span key={lastSolve.u + lastSolve.solvers} className="overlay-in">
+          <span key={lastSolve.u + lastSolve.solvers} className="overlay-in" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Snoo url={lastSolve.avatar} />
             u/{lastSolve.u} just sank it in <strong style={{ color: 'var(--brass-300)' }}>{lastSolve.tilts}</strong> tilts
           </span>
         ) : data.community?.first ? (
-          <span>First to sink {isLive ? 'today' : 'it'}: u/{data.community.first}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Snoo url={data.community.firstAvatar} />
+            First to sink {isLive ? 'today' : 'it'}: u/{data.community.first}
+          </span>
         ) : (
           <span>{isLive ? "Be the first to sink today's board" : 'Be the first to sink this board'}</span>
         )}

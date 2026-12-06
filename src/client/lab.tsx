@@ -52,6 +52,9 @@ function Woods() {
   );
 }
 
+// Placeholder snoovatar so avatar placement can be checked without Reddit.
+const LAB_AVATAR = `data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='10' fill='#FF4500'/><circle cx='10' cy='8' r='4' fill='white'/></svg>")}`;
+
 const STATS = { solved: 23, threeStars: 9, streak: 6, maxStreak: 11, boardsBuilt: 2, architect: true, lastDay: day };
 const NAMES = ['marble_mason', 'tiltsmith', 'demo_player', 'walnut_wizard', 'par_for_course', 'brassknob', 'u_rolling', 'felt_tip', 'sinkhole_sam', 'gravity_gal', 'oak_and_awe', 'ebony_ivory'];
 
@@ -65,7 +68,7 @@ window.fetch = async (input, init) => {
       const n = day - 1 - i; const g = boardFor(n);
       return { day: n, label: labelForDay(n), code: g.code, par: g.par, solvers: 1400 - i * 90, postId: `t3_d${n}`, ...(i % 3 !== 2 ? { yourStars: (3 - (i % 3)) as 1 | 2 | 3 } : {}) };
     });
-    const boards = NAMES.slice(0, 6).map((a, i) => { const g = boardFor(i + 1); return { id: `b${i}`, title: ['The Long Hallway', 'Four Corners', 'Pit Stop', 'Ebony Spiral', 'Brass Tacks', 'Two-Step'][i]!, author: a, par: g.par, likes: 120 - i * 17, code: g.code, postId: `t3_b${i}` }; });
+    const boards = NAMES.slice(0, 6).map((a, i) => { const g = boardFor(i + 1); return { id: `b${i}`, title: ['The Long Hallway', 'Four Corners', 'Pit Stop', 'Ebony Spiral', 'Brass Tacks', 'Two-Step'][i]!, author: a, par: g.par, likes: 120 - i * 17, code: g.code, postId: `t3_b${i}`, authorAvatar: LAB_AVATAR }; });
     return json({ status: 'ok', today: day - 1, days, topBoards: boards, newBoards: [...boards].reverse() });
   }
   if (url.includes('/api/leaderboard')) {

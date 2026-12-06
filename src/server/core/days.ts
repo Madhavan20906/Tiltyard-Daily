@@ -3,6 +3,7 @@ import { generate } from '../../shared/generator.ts';
 import { specForDay, seedForDay, labelForDay, WEEKDAY_NAMES, dateForDay } from '../../shared/daily.ts';
 import { K, liveStreak, parseUserStats } from './store.ts';
 import { setStreakFlair } from './flair.ts';
+import { setPostFlairText, difficultyFlairColour } from './native.ts';
 
 export type DayData = {
   n: number;
@@ -122,6 +123,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
     await redis.zAdd(K.days, { member: String(n), score: n });
     await redis.set(K.today, String(n));
     await redis.set(K.post(postId), JSON.stringify({ kind: 'daily', day: n }));
+    await setPostFlairText(postId, label, difficultyFlairColour(label));
 
     // Mark the pick only once the daily that shows it exists, so a failed post doesn't burn the board's one feature.
     if (pickBoardId) {

@@ -2,6 +2,7 @@ import { context, redis, reddit } from '@devvit/web/server';
 import type { HubResponse, BoardSummary, DaySummary } from '../../shared/api.ts';
 import { dayNumberFor, starsFor } from '../../shared/daily.ts';
 import { K } from './store.ts';
+import { setPostFlairText, difficultyFlairColour } from './native.ts';
 
 type PublishBoardArgs = {
   code: string;
@@ -53,6 +54,7 @@ export async function publishBoard(
   await redis.zAdd(K.boardsLikes, { member: boardId, score: 0 });
   await redis.set(K.post(postId), JSON.stringify({ kind: 'board', boardId }));
   await redis.hIncrBy(K.user(author), 'boardsBuilt', 1);
+  await setPostFlairText(postId, 'Community board', '#8A6A2F');
 
   return { boardId, postId };
 }
@@ -72,6 +74,11 @@ export async function likeBoard(
   }
   const likesScore = await redis.zScore(K.boardsLikes, boardId);
   return { liked, likes: Math.max(0, likesScore ?? 0) };
+}
+
+async function authorAvatar(author: string | undefined): Promise<{ authorAvatar?: string }> {
+  const url = author ? await redis.get(K.avatar(author)) : undefined;
+  return url ? { authorAvatar: url } : {};
 }
 
 export async function getHubData(username?: string): Promise<HubResponse> {
@@ -124,6 +131,7 @@ export async function getHubData(username?: string): Promise<HubResponse> {
         par: parseInt(raw['par'] ?? '0', 10),
         likes: entry.score,
         code: raw['code'],
+        ...(await authorAvatar(raw['author'])),
         ...(raw['postId'] !== undefined ? { postId: raw['postId'] } : {}),
         ...(liked ? { liked } : {}),
       });
@@ -146,6 +154,7 @@ export async function getHubData(username?: string): Promise<HubResponse> {
         par: parseInt(raw['par'] ?? '0', 10),
         likes: likeScore ?? 0,
         code: raw['code'],
+        ...(await authorAvatar(raw['author'])),
         ...(raw['postId'] !== undefined ? { postId: raw['postId'] } : {}),
         ...(liked ? { liked } : {}),
       });
@@ -192,6 +201,20 @@ export async function recountParHitters(): Promise<string> {
 
 /** Runs the recount (hit-par counts and hinted stars) once per version bump of the flag: the first request after deploy claims the flag. */
 export async function runMigrations(): Promise<void> {
+  // Give posts made before post flair existed their flair: each recent daily its difficulty, the hub "The Yard".
+  if (await redis.hSetNX('migrations', 'postFlair-v1', String(Date.now()))) {
+    const today = dayNumberFor(Date.now());
+    for (let n = Math.max(0, today - 13); n <= today; n++) {
+      const day = await redis.hGetAll(K.day(n));
+      if (day?.['postId'] && day['label']) await setPostFlairText(day['postId'], day['label'], difficultyFlairColour(day['label']));
+    }
+    const hub = await redis.get(K.hubPostId);
+    if (hub) await setPostFlairText(hub, 'The Yard');
+    for (const b of await redis.zRange(K.boardsNew, 0, -1, { by: 'rank' })) {
+      const postId = await redis.hGet(K.board(b.member), 'postId');
+      if (postId) await setPostFlairText(postId, 'Community board', '#8A6A2F');
+    }
+  }
   if (!(await redis.hSetNX('migrations', 'parHitters-v2', String(Date.now())))) return;
   try {
     await recountParHitters();

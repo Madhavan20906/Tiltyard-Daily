@@ -14,6 +14,7 @@ export type PuzzleView = {
   pips?: number;
   live?: boolean;
   author?: string;
+  authorAvatar?: string;
   likes?: number;
   liked?: boolean;
 };
@@ -43,6 +44,7 @@ export type CommunityStats = {
   parHitters: number;
   marbles: number;
   first?: string;
+  firstAvatar?: string;
 };
 
 export type PickInfo = {
@@ -142,6 +144,7 @@ export type BoardSummary = {
   code: string;
   postId?: string;
   liked?: boolean;
+  authorAvatar?: string;
 };
 
 export type HubResponse = {
@@ -160,6 +163,7 @@ export type ErrorResponse = {
 // Realtime message shape
 export type RealtimeMsg = {
   u: string;
+  avatar?: string;
   tilts: number;
   stars: number;
   solvers: number;

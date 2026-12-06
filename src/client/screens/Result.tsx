@@ -5,6 +5,7 @@ import { Stars } from '../components/Stars.tsx';
 import { Histogram } from '../components/Histogram.tsx';
 import { Marble } from '../components/Marble.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { Snoo } from '../components/Snoo.tsx';
 import { formatTime, formatCountdown } from '../lib/format.ts';
 import { decodePuzzle } from '../../shared/engine.ts';
 import { woodForDay, WOOD_LABEL } from '../lib/wood.ts';
@@ -114,7 +115,7 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
                 <div className="stat-row"><span>Hit par</span><strong style={{ color: 'var(--brass-300)' }}>{parPct}%</strong></div>
               )}
               {community.first && (
-                <div className="stat-row"><span>First solve</span><strong>u/{community.first}</strong></div>
+                <div className="stat-row"><span>First solve</span><strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Snoo url={community.firstAvatar} />u/{community.first}</strong></div>
               )}
               {puzzle.kind === 'daily' && (
                 <div className="stat-row"><span>Next board in</span><strong>{formatCountdown(countdown)}</strong></div>

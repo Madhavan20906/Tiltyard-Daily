@@ -3,6 +3,7 @@ import { context, redis, reddit } from '@devvit/web/server';
 import { dayNumberFor } from '../../shared/daily.ts';
 import { ensureDaily } from '../core/days.ts';
 import { K } from '../core/store.ts';
+import { setPostFlairText } from '../core/native.ts';
 
 const router = new Hono();
 
@@ -20,6 +21,7 @@ router.post('/on-app-install', async (c) => {
         });
         await redis.set(K.hubPostId, post.id);
         await redis.set(K.post(post.id), JSON.stringify({ kind: 'hub' }));
+        await setPostFlairText(post.id, 'The Yard');
       } catch (err) {
         console.error('[tiltyarddaily] install: hub post error', err);
       }

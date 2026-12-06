@@ -16,6 +16,23 @@ import { setStreakFlair } from '../core/flair.ts';
 
 const router = new Hono();
 
+/** Adds the first solver's snoovatar, when we have it, so "First to sink" can show their face. */
+async function withFirstAvatar(c: CommunityStats): Promise<CommunityStats> {
+  if (!c.first) return c;
+  const url = await redis.get(K.avatar(c.first));
+  return url ? { ...c, firstAvatar: url } : c;
+}
+
+/** Keeps flair honest: a streak that broke since the last solve resets the flair once, instead of showing the old count. */
+async function resetBrokenStreakFlair(username: string, raw: Record<string, string>, today: number): Promise<void> {
+  const stats = parseUserStats(raw);
+  if (stats.streak < 2 || liveStreak(stats, today) !== 0) return;
+  if (raw['flairResetFor'] === String(stats.lastDay)) return; // already reset for this broken streak
+  if ((await settings.get('streakFlair')) === false) return;
+  await redis.hSet(K.user(username), { flairResetFor: String(stats.lastDay) });
+  await setStreakFlair(username, 0, stats.architect);
+}
+
 const MARBLE_EMOJI = ['🟠', '🔵', '🟡', '🟣'];
 const STAR_EMOJI = ['⭐', '⭐⭐', '⭐⭐⭐'];
 
@@ -97,6 +114,7 @@ router.get('/init', async (c) => {
           title: raw['title'] ?? 'Community Board',
           subtitle: `by u/${raw['author'] ?? ''}`,
           ...(raw['author'] !== undefined ? { author: raw['author'] } : {}),
+          ...(raw['author'] ? await redis.get(K.avatar(raw['author'])).then(u => (u ? { authorAvatar: u } : {})) : {}),
           likes: likeScore ?? 0,
           ...(liked ? { liked } : {}),
         };
@@ -114,6 +132,7 @@ router.get('/init', async (c) => {
         const parsed = parseUserStats(userRaw);
         stats = { ...parsed, streak: liveStreak(parsed, today) }; // a missed day shows 0, not the old count
         seenTutorial = userRaw['tutorial'] === '1';
+        try { await resetBrokenStreakFlair(username, userRaw, today); } catch (err) { console.error('[tiltyarddaily] flair reset error', err); }
       }
       if (puzzle) {
         hintsUsed = parseInt((await redis.hGet(K.hints(puzzle.key), username)) ?? '0', 10);
@@ -130,7 +149,7 @@ router.get('/init', async (c) => {
     let histogram: Record<string, number> | undefined;
     if (puzzle) {
       const metaRaw = await redis.hGetAll(K.meta(puzzle.key));
-      community = parseCommunityStats(metaRaw ?? {});
+      community = await withFirstAvatar(parseCommunityStats(metaRaw ?? {}));
       histogram = parseHistogram((await redis.hGetAll(K.hist(puzzle.key))) ?? {});
     }
 
@@ -246,7 +265,7 @@ router.post('/complete', async (c) => {
       const ex = JSON.parse((await redis.hGet(K.res(key), username)) ?? '{}') as ResultData;
       const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
       const metaRaw = await redis.hGetAll(K.meta(key));
-      const community = parseCommunityStats(metaRaw ?? {});
+      const community = await withFirstAvatar(parseCommunityStats(metaRaw ?? {}));
       const histRaw = await redis.hGetAll(K.hist(key));
       return c.json<CompleteResponse>({
         status: 'ok', tilts: ex.tilts, timeMs: ex.timeMs, hints: ex.hints ?? 0, stars: ex.stars, newBest: false,
@@ -296,9 +315,13 @@ router.post('/complete', async (c) => {
     }
 
     const metaRaw = await redis.hGetAll(K.meta(key));
-    const community = parseCommunityStats(metaRaw ?? {});
+    const community = await withFirstAvatar(parseCommunityStats(metaRaw ?? {}));
+    const myAvatar = snoovatar ?? (await redis.get(K.avatar(username))) ?? undefined;
     try {
-      await realtime.send(`tiltyarddaily_${key}`, { u: username, tilts, stars, solvers: community.solvers, marbles: community.marbles });
+      await realtime.send(`tiltyarddaily_${key}`, {
+        u: username, tilts, stars, solvers: community.solvers, marbles: community.marbles,
+        ...(myAvatar ? { avatar: myAvatar } : {}),
+      });
     } catch { /* non-fatal */ }
 
     const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
@@ -532,6 +555,11 @@ router.post('/board/publish', async (c) => {
     if (par < 3) return c.json<ErrorResponse>({ status: 'error', message: 'Too easy – make them work for it (par must be ≥ 3)' }, 400);
 
     if ((await redis.incrBy(rlKey, 1)) === 1) await redis.expire(rlKey, 86400);
+
+    if (context.snoovatar) {
+      await redis.set(K.avatar(username), context.snoovatar);
+      await redis.expire(K.avatar(username), 30 * 86400);
+    }
 
     const { boardId, postId } = await publishBoard({
       code, title: trimTitle, solution, authorTilts, author: username, par,

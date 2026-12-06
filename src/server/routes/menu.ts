@@ -4,6 +4,7 @@ import { dayNumberFor } from '../../shared/daily.ts';
 import { ensureDaily } from '../core/days.ts';
 import { recountParHitters } from '../core/boards.ts';
 import { K } from '../core/store.ts';
+import { setPostFlairText } from '../core/native.ts';
 
 const router = new Hono();
 
@@ -34,6 +35,7 @@ router.post('/post-hub', async (c) => {
     });
     await redis.set(K.hubPostId, post.id);
     await redis.set(K.post(post.id), JSON.stringify({ kind: 'hub' }));
+        await setPostFlairText(post.id, 'The Yard');
     return c.json({ navigateTo: `https://www.reddit.com/${post.id}` });
   } catch (err) {
     console.error('[tiltyarddaily] menu/post-hub error', err);
@@ -56,6 +58,7 @@ router.post('/open-workshop', async (c) => {
     });
     await redis.set(K.hubPostId, post.id);
     await redis.set(K.post(post.id), JSON.stringify({ kind: 'hub' }));
+        await setPostFlairText(post.id, 'The Yard');
     return c.json({ navigateTo: `https://www.reddit.com/${post.id}` });
   } catch (err) {
     console.error('[tiltyarddaily] menu/open-workshop error', err);
