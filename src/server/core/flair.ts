@@ -6,7 +6,7 @@ export async function setStreakFlair(
   isArchitect: boolean,
 ): Promise<void> {
   try {
-    const base = streak <= 1 ? '🎱 Tiltyard Daily' : `🎱 ${streak}-day streak`;
+    const base = streak <= 1 ? 'Tiltyard Daily' : `🔥 ${streak}-day streak`;
     const text = isArchitect ? `${base} · Architect` : base;
     await reddit.setUserFlair({
       subredditName: context.subredditName,

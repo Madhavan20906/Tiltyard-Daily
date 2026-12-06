@@ -30,7 +30,7 @@ export async function setPostFlairText(postId: string, text: string, backgroundC
 
 export const difficultyFlairColour = (label: string): string => DIFFICULTY_FLAIR[label] ?? '#173528';
 
-const THREAD_TEXT = '🎱 **Scorecards** · finish the board and tap "Comment my score" to add yours as a reply here.';
+const THREAD_TEXT = '**Scorecards** · finish the board and tap "Comment my score" to add yours as a reply here.';
 
 /** The app's pinned comment that score comments reply under (Reddit's rule for score sharing). Made on first share. */
 export async function scoreThread(hashKey: string, postId: string): Promise<string | undefined> {
