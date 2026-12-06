@@ -82,7 +82,7 @@ window.fetch = async (input, init) => {
 function App() {
   if (view === 'woods') return <Woods />;
   if (view === 'tutorial') return <Tutorial onDone={() => {}} onSkip={() => {}} />;
-  if (view === 'hub') return <Hub onPlay={() => {}} onBuild={() => {}} marbles={3100} stats={STATS} />;
+  if (view === 'hub') return <Hub onPlay={() => {}} onBuild={() => {}} marbles={5136} stats={STATS} />;
   if (view === 'leaderboard') return <Leaderboard puzzleKey={`d${day}`} username="demo_player" onBack={() => {}} />;
   if (view === 'stats') return <div style={{ padding: 20 }}><Stats stats={STATS} /></div>;
   if (view === 'workshop') return <Workshop onBack={() => {}} />;

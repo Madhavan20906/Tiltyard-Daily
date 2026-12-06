@@ -4,6 +4,8 @@
 
 Tiltyard Daily is a daily tilt-maze puzzle built for Reddit with Devvit Web. Every day at midnight UTC the subreddit gets one new wooden board. Everyone plays the same board, there's one score that counts, and the community's results build up live on the post in the feed.
 
+![Four screens of Tiltyard Daily: the feed card with today's Sunday Gauntlet board, par 12 and the live marble jar; the 20-second tutorial; the Sunday board in play with Undo, Reset and Hint; and the result card with stars, time, rank, a 6-day streak, the score histogram, the Join card and the Comment my score button](https://raw.githubusercontent.com/Madhavan20906/Tiltyard-Daily/main/docs/screens.png)
+
 The twist is that **every marble moves at once**. Tilting to bring one marble home also moves the others, so each board is a short puzzle about order and timing, not reflexes. A Monday board takes about a minute; a Sunday board takes real thought.
 
 - **App:** [developers.reddit.com/apps/tiltyarddaily](https://developers.reddit.com/apps/tiltyarddaily)
@@ -277,6 +279,8 @@ Anyone can design a board and publish it as its own Reddit post (open it from th
 ---
 
 ## 12. Every screen, explained
+
+![Four more screens: the leaderboard with medals, the Yard hub with today's board, the archive and top community boards, the Workshop board editor, and the feed card after solving with 3 stars and a 6-day streak](https://raw.githubusercontent.com/Madhavan20906/Tiltyard-Daily/main/docs/community.png)
 
 | Screen | What's on it |
 |---|---|
