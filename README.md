@@ -15,8 +15,8 @@ Tiltyard is a daily tilt-maze puzzle for Reddit. Each day the community gets one
 - **Stars**: ★★★ ≤ par with no hints · ★★ ≤ par+2 (or any hinted solve within par+2) · ★ any solve.
 - **Clean solve**: 0 undos + 0 hints (shown on result card).
 - **Hints** show the best next tilt. The server works out every hint and records it per player per board, so leaving and coming back never resets the count. A hinted solve tops out at ★★, carries a 💡, does not count toward the post's "hit par" percentage, and ranks below every solve made without hints.
-- **Ranking**: solves without hints first, then fewest tilts, then fastest time. Only your first solve counts; later plays are practice.
-- **Time** is measured by the server, from the first time you open the board until your winning tilt (resets don't stop the clock).
+- **Ranking**: solves without hints first, then fewest tilts, then fastest verified time, then username (alphabetical) for exact ties. Only your first solve counts; later plays are practice.
+- **Time** is measured by the server, from the first time you open the board until your winning tilt (resets don't stop the clock). The device's clock is never used: if the server has no record of when you opened the board, your time shows as "—" and ranks after every verified time with the same tilts.
 
 **Controls:** Swipe (mobile), arrow keys / WASD (desktop), U = Undo, R = Restart.
 

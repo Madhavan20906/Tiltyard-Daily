@@ -30,7 +30,7 @@ export type UserStats = {
 
 export type ResultData = {
   tilts: number;
-  timeMs: number;
+  timeMs: number | null; // null = the server could not verify the time
   stars: 1 | 2 | 3;
   undos: number;
   hints: number;
@@ -74,7 +74,7 @@ export type InitResponse = {
 export type CompleteRequest = {
   key: string;
   moves: string;
-  timeMs: number; // only a fallback; the server times the solve itself
+  timeMs: number; // ignored by the server, which times the solve itself
   undos: number;
   hints: number; // the server uses the larger of this and its own record
 };
@@ -84,7 +84,7 @@ export type HintResponse = { status: 'ok'; dir: 'U' | 'D' | 'L' | 'R' | null; hi
 export type CompleteResponse = {
   status: 'ok';
   tilts: number;
-  timeMs: number;
+  timeMs: number | null;
   hints: number;
   stars: 1 | 2 | 3;
   newBest: boolean;
@@ -99,7 +99,7 @@ export type LeaderboardRow = {
   avatar?: string;
   tilts: number;
   hinted?: boolean;
-  timeMs: number;
+  timeMs: number | null;
 };
 
 export type LeaderboardResponse = {

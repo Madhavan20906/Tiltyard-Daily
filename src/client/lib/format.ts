@@ -1,4 +1,5 @@
-export function formatTime(ms: number): string {
+export function formatTime(ms: number | null): string {
+  if (ms === null) return '—'; // the server could not verify this time
   const s = Math.floor(ms / 1000);
   if (s < 60) return `${s}s`;
   return `${Math.floor(s / 60)}m ${s % 60}s`;

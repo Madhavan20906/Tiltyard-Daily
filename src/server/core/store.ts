@@ -50,13 +50,19 @@ export function parseCommunityStats(raw: Record<string, string>): CommunityStats
   };
 }
 
-// Any hinted solve ranks after every unhinted one; within each group fewer tilts, then faster time, wins.
-export function lbScore(tilts: number, timeMs: number, hinted = false): number {
-  return (hinted ? 1e12 : 0) + tilts * 10_000_000 + Math.min(Math.round(timeMs / 10), 9_999_999);
+// The time slot for a solve the server could not time: slower than any verified time (verified max is 24h = 8,640,000).
+const UNVERIFIED_TIME = 9_999_999;
+
+// Any hinted solve ranks after every unhinted one; within each group fewer tilts, then faster verified time, wins.
+// timeMs null = the server has no start record, so the time gives no advantage at all.
+export function lbScore(tilts: number, timeMs: number | null, hinted = false): number {
+  const t = timeMs === null ? UNVERIFIED_TIME : Math.min(Math.round(timeMs / 10), 8_640_000);
+  return (hinted ? 1e12 : 0) + tilts * 10_000_000 + t;
 }
 
-export function decodeLbScore(score: number): { tilts: number; timeMs: number; hinted: boolean } {
+export function decodeLbScore(score: number): { tilts: number; timeMs: number | null; hinted: boolean } {
   const hinted = score >= 1e12;
   const s = hinted ? score - 1e12 : score;
-  return { tilts: Math.floor(s / 10_000_000), timeMs: (s % 10_000_000) * 10, hinted };
+  const t = s % 10_000_000;
+  return { tilts: Math.floor(s / 10_000_000), timeMs: t === UNVERIFIED_TIME ? null : t * 10, hinted };
 }

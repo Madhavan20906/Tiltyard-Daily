@@ -16,3 +16,10 @@ it('orders hint-free first, then fewer tilts, then faster time, at the largest a
   assert.ok(lbScore(9, 86_400_000) < lbScore(10, 500)); // tilts beat time
   assert.ok(lbScore(10, 30_000) < lbScore(10, 30_010)); // 10 ms resolution
 });
+
+it('an unverified time never beats a verified one with the same tilts', () => {
+  assert.ok(lbScore(8, 86_400_000) < lbScore(8, null));
+  assert.ok(lbScore(8, null) < lbScore(9, 500));
+  assert.deepEqual(decodeLbScore(lbScore(8, null)), { tilts: 8, timeMs: null, hinted: false });
+  assert.deepEqual(decodeLbScore(lbScore(8, null, true)), { tilts: 8, timeMs: null, hinted: true });
+});

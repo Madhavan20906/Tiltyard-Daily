@@ -188,7 +188,7 @@ router.post('/complete', async (c) => {
     }
 
     const body = await c.req.json<CompleteRequest>();
-    const { key, moves, timeMs, undos, hints } = body;
+    const { key, moves, undos, hints } = body;
 
     if (typeof key !== 'string' || typeof moves !== 'string' || !/^[UDLR]{1,999}$/.test(moves)) {
       return c.json<ErrorResponse>({ status: 'error', message: 'Invalid moves' }, 400);
@@ -228,11 +228,11 @@ router.post('/complete', async (c) => {
     }
 
     const tilts = res.effective;
-    // The server's own clock times the solve: from the first time this player opened the board until now.
-    // shortcut: if the start record is missing (its request failed), the device's time is used, capped the same way.
+    // Only the server's clock counts: from the first time this player opened the board until now.
+    // No start record (its request never arrived) means the time is unverified: stored as null, shown as "—",
+    // and ranked after every verified time with the same tilts. The device's own time is never used.
     const startedAt = parseInt((await redis.hGet(K.start(key), username)) ?? '0', 10);
-    const elapsed = startedAt > 0 ? Date.now() - startedAt : Number(timeMs) || 0;
-    const clampedTime = Math.max(500, Math.min(elapsed, 86400_000));
+    const clampedTime: number | null = startedAt > 0 ? Math.max(500, Math.min(Date.now() - startedAt, 86400_000)) : null;
     const clampedUndos = Math.max(0, Math.min(Number(undos) || 0, 9999));
     // Hints can only go up: the server's record of hints it handed out wins over a lower number from the device.
     const serverHints = parseInt((await redis.hGet(K.hints(key), username)) ?? '0', 10);
