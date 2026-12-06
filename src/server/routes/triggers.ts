@@ -13,21 +13,21 @@ router.post('/on-app-install', async (c) => {
       try {
         const post = await reddit.submitCustomPost({
           subredditName: context.subredditName,
-          title: 'Tiltyard — the Yard: archive, Workshop & community boards',
+          title: 'Tiltyard Daily — the Yard: archive, Workshop & community boards',
           postData: { kind: 'hub' },
-          textFallback: { text: 'Tiltyard hub — browse the archive, build a board in the Workshop, and discover community creations.' },
+          textFallback: { text: 'Tiltyard Daily hub — browse the archive, build a board in the Workshop, and discover community creations.' },
           styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
         });
         await redis.set(K.hubPostId, post.id);
         await redis.set(K.post(post.id), JSON.stringify({ kind: 'hub' }));
       } catch (err) {
-        console.error('[tiltyard] install: hub post error', err);
+        console.error('[tiltyarddaily] install: hub post error', err);
       }
     }
     await ensureDaily(dayNumberFor(Date.now()));
     return c.json({ success: true });
   } catch (err) {
-    console.error('[tiltyard] on-app-install error', err);
+    console.error('[tiltyarddaily] on-app-install error', err);
     return c.json({ success: false });
   }
 });
@@ -37,7 +37,7 @@ router.post('/on-app-upgrade', async (c) => {
     await ensureDaily(dayNumberFor(Date.now()));
     return c.json({ success: true });
   } catch (err) {
-    console.error('[tiltyard] on-app-upgrade error', err);
+    console.error('[tiltyarddaily] on-app-upgrade error', err);
     return c.json({ success: false });
   }
 });

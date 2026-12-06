@@ -109,7 +109,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
                   color: 'var(--brass-100)',
                   textShadow: '0 -1px 0 rgba(20,10,4,0.5)',
                 }}>
-                  Tiltyard #{todayCard.day + 1}
+                  Tiltyard Daily #{todayCard.day + 1}
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--walnut-300)', marginTop: 3, fontWeight: 600 }}>
                   par {todayCard.par}

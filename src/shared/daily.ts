@@ -1,6 +1,6 @@
 import { type BoardSpec } from './generator.ts';
 
-// Tiltyard #1 = Nov 30, 2026 00:00 UTC (a Monday)
+// Tiltyard Daily #1 = Nov 30, 2026 00:00 UTC (a Monday)
 export const EPOCH_UTC = Date.UTC(2026, 10, 30); // month is 0-indexed
 
 const MS_PER_DAY = 86400_000;

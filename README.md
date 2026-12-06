@@ -1,8 +1,8 @@
-# Tiltyard
+# Tiltyard Daily
 
 > *Tilt the board. Everything rolls. Sink every marble in as few tilts as possible.*
 
-Tiltyard is a daily tilt-maze puzzle for Reddit. Each day the community gets one hand-calibrated wooden labyrinth board. Swipe to tilt the board in one of four directions — every marble rolls at once until it hits a wall or another marble. Sink each coloured marble into its matching hole in as few tilts as possible. The simultaneous movement is what makes it fresh: moving one marble always moves the others.
+Tiltyard Daily is a daily tilt-maze puzzle for Reddit. Each day the community gets one hand-calibrated wooden labyrinth board. Swipe to tilt the board in one of four directions — every marble rolls at once until it hits a wall or another marble. Sink each coloured marble into its matching hole in as few tilts as possible. The simultaneous movement is what makes it fresh: moving one marble always moves the others.
 
 ## How to play
 
@@ -34,7 +34,7 @@ A new board posts every day at 00:00 UTC, generated fresh and solver-verified fo
 | Saturday | Devious | 8×8, 4 marbles, 2 pits | 8–11 |
 | Sunday | Gauntlet | 8×8, 4 marbles, 3 pits | 9–13 |
 
-Tiltyard #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16 see the full Mon→Sun ramp (#10–#17).
+Tiltyard Daily #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16 see the full Mon→Sun ramp (#10–#17).
 
 ## Community features
 
@@ -44,17 +44,17 @@ Tiltyard #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16 see t
 - **Live solve ticker**: The feed card announces solves as they happen ("u/name just sank it in 7 tilts") alongside today's solver count and par rate, without opening the game.
 - **Leaderboard & Histogram**: See how you rank against all solvers, with a tilt-count histogram and "you're among the X% who hit par."
 - **Spoiler-free share**: One tap posts a comment with stars, tilts, streak, and marble emojis — never the solution.
-- **Streak flair**: Your Tiltyard daily streak appears as subreddit flair (mods can disable).
+- **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair (mods can disable).
 - **Archive**: Every past daily remains its own post, playable forever (streak only counts on the live day).
 
 ## For moderators
 
-**Install**: Go to your subreddit and use the Devvit apps section to install Tiltyard. The `onAppInstall` trigger creates the hub post and today's board automatically.
+**Install**: Go to your subreddit and use the Devvit apps section to install Tiltyard Daily. The `onAppInstall` trigger creates the hub post and today's board automatically.
 
 **Menu items** (mod-only, subreddit context menu):
-- *Tiltyard: post today's board* — creates today's board post if it doesn't exist (safe to repeat)
-- *Tiltyard: create Workshop hub* — creates the community hub post
-- Menu item on any Tiltyard post: *Tiltyard: remove this board from picks* — excludes a board from Community Pick
+- *Tiltyard Daily: post today's board* — creates today's board post if it doesn't exist (safe to repeat)
+- *Tiltyard Daily: create Workshop hub* — creates the community hub post
+- Menu item on any Tiltyard Daily post: *Tiltyard Daily: remove this board from picks* — excludes a board from Community Pick
 
 **Settings** (subreddit settings via Devvit):
 - `streakFlair`: Award streak flair (default: on)

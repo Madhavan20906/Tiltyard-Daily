@@ -1,4 +1,4 @@
-# Tiltyard — Figma MCP Integration Rules
+# Tiltyard Daily — Figma MCP Integration Rules
 
 ## 1. Design Token Definitions
 
@@ -61,7 +61,7 @@ Two variable fonts loaded from `@fontsource-variable`:
 ```
 
 **Rules for Figma**:
-- Fraunces only on game title ("Tiltyard", "The Yard"), day numbers, par values, and large stats.
+- Fraunces only on game title ("Tiltyard Daily", "The Yard"), day numbers, par values, and large stats.
 - Inter for all labels, button text, body copy, and leaderboard rows.
 - Never mix the two in the same line element.
 

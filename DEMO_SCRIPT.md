@@ -1,8 +1,8 @@
-# Tiltyard — Demo Video Script (60 seconds max)
+# Tiltyard Daily — Demo Video Script (60 seconds max)
 *Record on a real Reddit post, phone portrait. No voiceover. Captions only.*
 
 ## 0–5s — Feed scroll
-- Scroll feed, land on the daily Tiltyard post
+- Scroll feed, land on the daily Tiltyard Daily post
 - Show the mini board thumbnail, the Marble Jar filling
 - Caption: "A new puzzle every day"
 
@@ -38,14 +38,14 @@
 - Caption: "Build your own board."
 
 ## 55–60s — Title card
-- Static frame: Tiltyard wordmark on felt background, one marble, one hole
-- Caption: **"Tiltyard — a new board every day."**
+- Static frame: Tiltyard Daily wordmark on felt background, one marble, one hole
+- Caption: **"Tiltyard Daily — a new board every day."**
 - Sub-caption: **"r/tiltyarddaily_dev"**
 
 ---
 
 *Tips for recording:*
-- Use screen recording on iPhone/Android directly on a Reddit post running Tiltyard
+- Use screen recording on iPhone/Android directly on a Reddit post running Tiltyard Daily
 - Keep each gesture deliberate and slow enough to read
 - Trim dead time between swipes
 - Add captions as simple white text on a dark band

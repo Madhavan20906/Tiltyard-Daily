@@ -36,7 +36,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
     const seed = seedForDay(n);
     const gen = generate(spec, seed, 2000);
     if (!gen) {
-      console.error('[tiltyard] generate failed for day', n);
+      console.error('[tiltyarddaily] generate failed for day', n);
       await redis.hDel(K.day(n), ['createdAt']); // release the lock so the hourly safety run retries
       return null;
     }
@@ -83,22 +83,22 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
         }
       }
     } catch (err) {
-      console.error('[tiltyard] community pick error', err);
+      console.error('[tiltyarddaily] community pick error', err);
     }
 
     let postId = '';
     try {
-      const title = `Tiltyard #${n + 1} · ${weekday} · ${label}`;
+      const title = `Tiltyard Daily #${n + 1} · ${weekday} · ${label}`;
       const post = await reddit.submitCustomPost({
         subredditName: context.subredditName,
         title,
         postData: { kind: 'daily', day: n },
-        textFallback: { text: `Tiltyard #${n + 1} — today's tilt-maze. Open on new Reddit or the app to play.` },
+        textFallback: { text: `Tiltyard Daily #${n + 1} — today's tilt-maze. Open on new Reddit or the app to play.` },
         styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
       });
       postId = post.id;
     } catch (err) {
-      console.error('[tiltyard] post submit error', err);
+      console.error('[tiltyarddaily] post submit error', err);
       await redis.hDel(K.day(n), ['createdAt']); // release the lock so the hourly safety run retries
       return null;
     }
@@ -133,7 +133,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
           if ((await settings.get('streakFlair')) !== false) await setStreakFlair(pickAuthor, liveStreak(stats, n), true);
         }
       } catch (err) {
-        console.error('[tiltyard] community pick mark error', err);
+        console.error('[tiltyarddaily] community pick mark error', err);
       }
     }
 
@@ -151,7 +151,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
         }
       }
     } catch (err) {
-      console.error('[tiltyard] sticky error', err);
+      console.error('[tiltyarddaily] sticky error', err);
     }
 
     return {
@@ -159,7 +159,7 @@ export async function ensureDaily(n: number): Promise<DayData | null> {
       createdAt: Date.now(), pickBoardId, pickTitle, pickAuthor, pickPar, pickPostId,
     };
   } catch (err) {
-    console.error('[tiltyard] ensureDaily error', err);
+    console.error('[tiltyarddaily] ensureDaily error', err);
     await redis.hDel(K.day(n), ['createdAt']);
     return null;
   }

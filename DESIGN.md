@@ -1,4 +1,4 @@
-# Tiltyard — "Heirloom Toy" design
+# Tiltyard Daily — "Heirloom Toy" design
 
 A wooden tilt-maze sitting on billiard felt under a single lamp. Everything should feel
 like a hand-made toy: hardwood, brass, enamel, printed paper. No glass, neon or generic app chrome.

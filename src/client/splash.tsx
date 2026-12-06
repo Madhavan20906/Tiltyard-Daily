@@ -33,7 +33,7 @@ function Wordmark({ day, subtitle }: { day?: number; subtitle?: string }) {
           color: 'var(--brass-300)',
           textShadow: '0 1px 0 rgba(255,236,200,0.3), 0 -1px 0 rgba(20,10,4,0.6)',
         }}>
-          Tiltyard
+          Tiltyard Daily
         </span>
         {day !== undefined && (
           <span style={{ fontSize: 13, color: 'var(--muted-text)', fontWeight: 600 }}>
@@ -97,7 +97,7 @@ function Splash() {
     return () => clearInterval(id);
   }, [countdown]);
 
-  const realtimeChannel = data?.puzzle ? `tiltyard_${data.puzzle.key}` : '';
+  const realtimeChannel = data?.puzzle ? `tiltyarddaily_${data.puzzle.key}` : '';
   useRealtime(realtimeChannel, (msg: RealtimeMsg) => {
     setMarbles(m => msg.marbles ?? m);
     setSolvers(msg.solvers);
@@ -122,7 +122,7 @@ function Splash() {
     return (
       <div style={{ ...CARD, alignItems: 'center', justifyContent: 'center', minHeight: 120 }}>
         <span style={{ fontSize: 14, color: 'var(--muted-text)' }}>
-          {data ? "This board isn't ready yet. Check back in a minute." : 'Open on new Reddit to play Tiltyard'}
+          {data ? "This board isn't ready yet. Check back in a minute." : 'Open on new Reddit to play Tiltyard Daily'}
         </span>
       </div>
     );

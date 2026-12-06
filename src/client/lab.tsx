@@ -84,7 +84,7 @@ function App() {
   if (view === 'stats') return <div style={{ padding: 20 }}><Stats stats={STATS} /></div>;
   if (view === 'workshop') return <Workshop onBack={() => {}} />;
   const g = boardFor(day);
-  const title = `Tiltyard #${day + 1}`;
+  const title = `Tiltyard Daily #${day + 1}`;
   const subtitle = formatDay(day);
   (window as unknown as { __solution: string }).__solution = g.path;
   if (view === 'play') {

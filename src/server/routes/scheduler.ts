@@ -10,7 +10,7 @@ router.post('/daily-rollover', async (c) => {
     await ensureDaily(n);
     return c.json({ status: 'ok', day: n });
   } catch (err) {
-    console.error('[tiltyard] daily-rollover error', err);
+    console.error('[tiltyarddaily] daily-rollover error', err);
     return c.json({ status: 'ok' }); // always 200 so scheduler doesn't back off
   }
 });

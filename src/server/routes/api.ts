@@ -74,7 +74,7 @@ router.get('/init', async (c) => {
           kind: 'daily',
           code: dayRaw['code'],
           par: parseInt(dayRaw['par'] ?? '0', 10),
-          title: `Tiltyard #${n + 1}`,
+          title: `Tiltyard Daily #${n + 1}`,
           subtitle: `${weekday} · ${d.toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}`,
           day: n,
           difficulty: label,
@@ -174,7 +174,7 @@ router.get('/init', async (c) => {
       seenTutorial,
     });
   } catch (err) {
-    console.error('[tiltyard] /init error', err);
+    console.error('[tiltyarddaily] /init error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to load' }, 500);
   }
 });
@@ -291,14 +291,14 @@ router.post('/complete', async (c) => {
           await setStreakFlair(username, newStreak, userStats.architect);
         }
       } catch (err) {
-        console.error('[tiltyard] flair update error', err);
+        console.error('[tiltyarddaily] flair update error', err);
       }
     }
 
     const metaRaw = await redis.hGetAll(K.meta(key));
     const community = parseCommunityStats(metaRaw ?? {});
     try {
-      await realtime.send(`tiltyard_${key}`, { u: username, tilts, stars, solvers: community.solvers, marbles: community.marbles });
+      await realtime.send(`tiltyarddaily_${key}`, { u: username, tilts, stars, solvers: community.solvers, marbles: community.marbles });
     } catch { /* non-fatal */ }
 
     const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
@@ -309,7 +309,7 @@ router.post('/complete', async (c) => {
       rank, community, histogram: parseHistogram(histRaw ?? {}),
     });
   } catch (err) {
-    console.error('[tiltyard] /complete error', err);
+    console.error('[tiltyarddaily] /complete error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to record result' }, 500);
   }
 });
@@ -324,7 +324,7 @@ router.post('/start', async (c) => {
     }
     return c.json({ status: 'ok' });
   } catch (err) {
-    console.error('[tiltyard] /start error', err);
+    console.error('[tiltyarddaily] /start error', err);
     return c.json({ status: 'ok' });
   }
 });
@@ -350,7 +350,7 @@ router.post('/hint', async (c) => {
     if (dir) hints = await redis.hIncrBy(K.hints(key), username, 1); // a dead end gives no advice, so it costs nothing
     return c.json<HintResponse>({ status: 'ok', dir, hints });
   } catch (err) {
-    console.error('[tiltyard] /hint error', err);
+    console.error('[tiltyarddaily] /hint error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Hint failed' }, 500);
   }
 });
@@ -388,7 +388,7 @@ router.get('/leaderboard', async (c) => {
 
     return c.json<LeaderboardResponse>({ status: 'ok', rows, ...(me !== undefined ? { me } : {}) });
   } catch (err) {
-    console.error('[tiltyard] /leaderboard error', err);
+    console.error('[tiltyarddaily] /leaderboard error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to load leaderboard' }, 500);
   }
 });
@@ -430,7 +430,7 @@ router.post('/share', async (c) => {
       const streakLine = streak >= 2 ? `🔥 ${streak}-day streak` : '';
       const code = dayRaw?.['code'] ?? '';
       const marbleLine = buildMarbleLine(code);
-      text = [`Tiltyard #${n + 1} · ${weekday} · ${label}`, starLine, streakLine, marbleLine]
+      text = [`Tiltyard Daily #${n + 1} · ${weekday} · ${label}`, starLine, streakLine, marbleLine]
         .filter(Boolean).join('\n');
     } else {
       const boardId = key.slice(1);
@@ -466,7 +466,7 @@ router.post('/share', async (c) => {
 
     return c.json({ status: 'ok' });
   } catch (err) {
-    console.error('[tiltyard] /share error', err);
+    console.error('[tiltyarddaily] /share error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to share' }, 500);
   }
 });
@@ -548,7 +548,7 @@ router.post('/board/publish', async (c) => {
       ...(message !== undefined ? { message } : {}),
     });
   } catch (err) {
-    console.error('[tiltyard] /board/publish error', err);
+    console.error('[tiltyarddaily] /board/publish error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to publish board' }, 500);
   }
 });
@@ -573,7 +573,7 @@ router.post('/board/like', async (c) => {
     const result = await likeBoard(id, username);
     return c.json({ status: 'ok', ...result });
   } catch (err) {
-    console.error('[tiltyard] /board/like error', err);
+    console.error('[tiltyarddaily] /board/like error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to like' }, 500);
   }
 });
@@ -584,7 +584,7 @@ router.get('/hub', async (c) => {
     const data = await getHubData(context.username ?? undefined);
     return c.json(data);
   } catch (err) {
-    console.error('[tiltyard] /hub error', err);
+    console.error('[tiltyarddaily] /hub error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to load hub' }, 500);
   }
 });
@@ -597,7 +597,7 @@ router.post('/tutorial-done', async (c) => {
     }
     return c.json({ status: 'ok' });
   } catch (err) {
-    console.error('[tiltyard] /tutorial-done error', err);
+    console.error('[tiltyarddaily] /tutorial-done error', err);
     return c.json({ status: 'ok' }); // non-fatal
   }
 });

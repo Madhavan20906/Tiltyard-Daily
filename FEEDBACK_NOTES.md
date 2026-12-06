@@ -1,6 +1,6 @@
-# Tiltyard — Devvit Platform Feedback Notes
+# Tiltyard Daily — Devvit Platform Feedback Notes
 
-This file tracks platform observations, bugs, API discoveries and suggestions encountered while building Tiltyard. Submitted with the Developer Satisfaction Survey for the $200 Feedback Award.
+This file tracks platform observations, bugs, API discoveries and suggestions encountered while building Tiltyard Daily. Submitted with the Developer Satisfaction Survey for the $200 Feedback Award.
 
 ## API surface
 

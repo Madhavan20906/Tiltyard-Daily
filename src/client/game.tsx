@@ -129,7 +129,7 @@ function App() {
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100dvh', gap: 20, padding: 24, background: 'radial-gradient(ellipse 90% 70% at 50% 48%, var(--felt-600) 0%, var(--felt-900) 100%)', color: 'var(--cream)' }}>
         <div style={{ width: 72, height: 72, borderRadius: '28%', background: 'radial-gradient(circle at 50% 38%, #24120A 0%, #0A0503 45%, #000 100%)', boxShadow: 'inset 0 6px 14px rgba(0,0,0,0.95), inset 0 0 0 2px rgba(217,84,47,0.45), 0 0 0 5px var(--walnut-700), 0 0 0 6px rgba(201,151,63,0.3)' }} />
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 20, fontFamily: 'var(--font-display)', fontWeight: 700, marginBottom: 6 }}>Could not load Tiltyard</div>
+          <div style={{ fontSize: 20, fontFamily: 'var(--font-display)', fontWeight: 700, marginBottom: 6 }}>Could not load Tiltyard Daily</div>
           <div style={{ fontSize: 14, color: 'var(--muted)' }}>{error}</div>
         </div>
         <button onClick={() => window.location.reload()} className="btn btn-brass" style={{ minWidth: 140 }}>Retry</button>
@@ -141,7 +141,7 @@ function App() {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100dvh', background: 'radial-gradient(ellipse 90% 70% at 50% 48%, var(--felt-600) 0%, var(--felt-900) 100%)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 32, color: 'var(--brass)', textShadow: '0 2px 4px rgba(20,10,4,0.6)' }}>Tiltyard</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 32, color: 'var(--brass)', textShadow: '0 2px 4px rgba(20,10,4,0.6)' }}>Tiltyard Daily</div>
           <div style={{ width: 40, height: 40, borderRadius: '50%', border: '3px solid rgba(217,164,65,0.2)', borderTopColor: 'var(--brass-300)', animation: 'spin 0.8s linear infinite' }} />
           <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' as const, fontWeight: 600 }}>Loading board</div>
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>

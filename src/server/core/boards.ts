@@ -25,11 +25,11 @@ export async function publishBoard(
       subredditName: context.subredditName,
       runAs: 'USER',
       userGeneratedContent: {
-        text: `${title} — a Tiltyard board by u/${author}. Par ${par}.`,
+        text: `${title} — a Tiltyard Daily board by u/${author}. Par ${par}.`,
         imageUrls: [],
       },
       postData: { kind: 'board', boardId },
-      textFallback: { text: `${title} — a Tiltyard board by u/${author}. Par ${par}. Open to play.` },
+      textFallback: { text: `${title} — a Tiltyard Daily board by u/${author}. Par ${par}. Open to play.` },
       styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
     });
     postId = post.id;
@@ -38,7 +38,7 @@ export async function publishBoard(
       title: `Board: ${title} by u/${author} · par ${par}`,
       subredditName: context.subredditName,
       postData: { kind: 'board', boardId },
-      textFallback: { text: `${title} — a Tiltyard board by u/${author}. Par ${par}. Open to play.` },
+      textFallback: { text: `${title} — a Tiltyard Daily board by u/${author}. Par ${par}. Open to play.` },
       styles: { backgroundColor: '#173528FF', backgroundColorDark: '#0F241BFF' },
     });
     postId = post.id;
@@ -195,9 +195,9 @@ export async function runMigrations(): Promise<void> {
   if (!(await redis.hSetNX('migrations', 'parHitters-v2', String(Date.now())))) return;
   try {
     await recountParHitters();
-    console.log('[tiltyard] parHitters recount done');
+    console.log('[tiltyarddaily] parHitters recount done');
   } catch (err) {
-    console.error('[tiltyard] parHitters recount error', err);
+    console.error('[tiltyarddaily] parHitters recount error', err);
     await redis.hDel('migrations', ['parHitters-v2']); // let the next request retry
   }
 }

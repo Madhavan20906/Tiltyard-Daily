@@ -32,28 +32,28 @@
   "menu": {
     "items": [
       {
-        "label": "Tiltyard: post today's board",
+        "label": "Tiltyard Daily: post today's board",
         "description": "Create today's daily board now (safe to repeat)",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-daily"
       },
       {
-        "label": "Tiltyard: create Workshop hub",
+        "label": "Tiltyard Daily: create Workshop hub",
         "description": "Post the hub with archive and community boards",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-hub"
       },
       {
-        "label": "Tiltyard: build a board",
+        "label": "Tiltyard Daily: build a board",
         "description": "Open the board Workshop",
         "location": "subreddit",
         "forUserType": "user",
         "endpoint": "/internal/menu/open-workshop"
       },
       {
-        "label": "Tiltyard: remove this board from picks",
+        "label": "Tiltyard Daily: remove this board from picks",
         "description": "Exclude a community board from Community Pick",
         "location": "post",
         "postFilter": "currentApp",
@@ -61,7 +61,7 @@
         "endpoint": "/internal/menu/unfeature"
       },
       {
-        "label": "Tiltyard: recount stats",
+        "label": "Tiltyard Daily: recount stats",
         "description": "Rebuild hit-par counts from stored results",
         "location": "subreddit",
         "forUserType": "moderator",
@@ -90,7 +90,7 @@
       "streakFlair": {
         "type": "boolean",
         "label": "Award streak flair",
-        "helpText": "Show each player's Tiltyard streak as user flair",
+        "helpText": "Show each player's Tiltyard Daily streak as user flair",
         "defaultValue": true
       },
       "stickyDaily": {

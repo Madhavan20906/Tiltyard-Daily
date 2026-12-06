@@ -1,19 +1,19 @@
-# Tiltyard — Devpost Submission Text
+# Tiltyard Daily — Devpost Submission Text
 
 ## Title
-Tiltyard — tilt the board, everything rolls.
+Tiltyard Daily — tilt the board, everything rolls.
 
 ## Short description
 A daily tilt-maze for Reddit. Swipe to tilt a handmade wooden labyrinth and every marble on the board rolls at once. Sink each marble into its matching hole in as few tilts as possible — but moving one marble always moves the others, and black pits are waiting.
 
 ## Full description
 
-**What is Tiltyard?**
+**What is Tiltyard Daily?**
 
-Tiltyard is a daily tilt-maze puzzle built as a Devvit Web Interactive Post. Each day the community gets one hand-calibrated wooden labyrinth board. You swipe (or press arrow keys) to tilt the board in one of four directions — every marble rolls simultaneously until it hits a wall, the edge, or another marble. Each coloured marble must drop into a hole of its own colour. The puzzle is figuring out the order of tilts that herds all the marbles home at once.
+Tiltyard Daily is a daily tilt-maze puzzle built as a Devvit Web Interactive Post. Each day the community gets one hand-calibrated wooden labyrinth board. You swipe (or press arrow keys) to tilt the board in one of four directions — every marble rolls simultaneously until it hits a wall, the edge, or another marble. Each coloured marble must drop into a hole of its own colour. The puzzle is figuring out the order of tilts that herds all the marbles home at once.
 
 **Daily content:**  
-A new board posts every day at 00:00 UTC, generated fresh by a custom deterministic board generator and verified by a BFS solver that guarantees fairness and finds the true optimal par. Difficulty ramps Monday (Gentle, par 4–5) → Sunday (Gauntlet, par 9–13), so every day of the week feels different — just like the NYT crossword. Tiltyard #1 is Monday, November 30, 2026.
+A new board posts every day at 00:00 UTC, generated fresh by a custom deterministic board generator and verified by a BFS solver that guarantees fairness and finds the true optimal par. Difficulty ramps Monday (Gentle, par 4–5) → Sunday (Gauntlet, par 9–13), so every day of the week feels different — just like the NYT crossword. Tiltyard Daily #1 is Monday, November 30, 2026.
 
 **Community features:**  
 - **The Workshop**: Any player can build their own board in an in-app editor — but you must beat your own board first to publish. The server verifies the solution, computes the true optimal par with the solver, and publishes the board as its own Reddit post credited to you (title and card name you as the architect). Meritocracy: you can't publish a board you haven't solved.
@@ -22,7 +22,7 @@ A new board posts every day at 00:00 UTC, generated fresh by a custom determinis
 - **Live solve ticker**: Right on the feed card, "u/name just sank it in 7 tilts" appears as people solve, with today's solver count and the share who hit par.
 - **Leaderboard & Histogram**: See how you rank against all solvers, the distribution of tilt counts across the community, and "first to sink today: u/name."
 - **Spoiler-free share**: One tap posts a comment with stars, tilts vs par, streak, and marble emojis — never the solution path.
-- **Streak flair**: Your Tiltyard daily streak appears as subreddit flair. Mods can disable via settings.
+- **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair. Mods can disable via settings.
 - **Archive**: Every past daily remains its own post, playable forever.
 
 **Visual craft:**  
@@ -42,8 +42,8 @@ The board looks like a crafted wooden object — walnut frame, maple playfield w
 **Links:**  
 - App listing: https://developers.reddit.com/apps/tiltyarddaily
 - Demo subreddit: https://www.reddit.com/r/tiltyarddaily_dev
-- Demo post: https://www.reddit.com/r/tiltyarddaily_dev/comments/1ycnz2t/tiltyard_the_yard_archive_workshop_community/
-- GitHub: https://github.com/Madhavan20906/Tiltyard
+- Demo post: https://www.reddit.com/r/tiltyarddaily_dev/comments/1ycnz2t/
+- GitHub: https://github.com/Madhavan20906/tiltyarddaily Daily
 - Demo video: [YouTube link, <60 seconds]
 
 **New project:** Created during the submission period (November–December 2026).
