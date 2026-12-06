@@ -47,6 +47,7 @@ Tiltyard Daily #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16
 - **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair (mods can disable). If a streak breaks, the flair resets the next time you open a post, so it never shows a stale count.
 - **Pinned daily results**: Once a day is over, the app pins a results comment on that day's post: solver count, % hit par without hints, the most common score, and the top 3 with 💡 marks and times, plus a link to today's board.
 - **Post flair**: Every daily post carries its difficulty (Gentle → Gauntlet, coloured light to dark through the week); community boards are flaired "Community board" and the hub "The Yard".
+- **Join prompt**: The result card shows your streak and offers a one-tap Join for the subreddit, so tomorrow's board lands in your feed.
 - **Snoovatars**: Shown on the leaderboard, beside the live "just sank it" ticker, "First to sink", and community board authors.
 - **Archive**: Every past daily remains its own post, playable forever (streak only counts on the live day).
 

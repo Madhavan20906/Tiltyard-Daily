@@ -2,7 +2,7 @@ import { StrictMode, useState, useEffect, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import { context, navigateToPost, showLoginPrompt, showToast } from '@devvit/web/client';
 import type { InitResponse, ResultData, CommunityStats } from '../shared/api.ts';
-import { initPost, completeBoard, shareResult, markTutorialDone, startBoard, getHint } from './lib/api.ts';
+import { initPost, completeBoard, shareResult, markTutorialDone, startBoard, getHint, joinSubreddit } from './lib/api.ts';
 import { decodePuzzle, type Dir } from '../shared/engine.ts';
 import { starsFor } from '../shared/daily.ts';
 import { Tutorial } from './screens/Tutorial.tsx';
@@ -104,7 +104,11 @@ function App() {
       const result: ResultData = !r.newBest && initData?.result
         ? { ...initData.result, rank: r.rank }
         : { tilts: r.tilts, timeMs: r.timeMs, stars: r.stars, undos, hints: r.hints, shared: false, rank: r.rank };
-      setInitData(d => d ? { ...d, result, community: r.community, histogram: r.histogram } : d);
+      setInitData(d => d ? {
+        ...d, result, community: r.community, histogram: r.histogram,
+        // A live-day solve updates the streak shown on the result card right away.
+        ...(r.streak !== undefined && d.stats ? { stats: { ...d.stats, streak: r.streak, maxStreak: r.maxStreak ?? d.stats.maxStreak } } : {}),
+      } : d);
       setScreen({ name: 'result', result, community: r.community, histogram: r.histogram });
       return;
     }
@@ -123,6 +127,17 @@ function App() {
     const r = await shareResult(initData.puzzle.key);
     if (r.status !== 'ok') throw new Error(r.message); // Result keeps the button live so the player can retry
   }, [initData]);
+
+  const handleJoin = async (): Promise<boolean> => {
+    const r = await joinSubreddit().catch(() => null);
+    if (r?.status === 'ok') {
+      setInitData(d => d ? { ...d, joined: true } : d);
+      showToast(`Joined r/${initData?.subreddit ?? ''}. See you tomorrow!`);
+      return true;
+    }
+    showToast(r?.status === 'error' ? r.message : "Couldn't join right now.");
+    return false;
+  };
 
   if (error) {
     return (
@@ -197,6 +212,8 @@ function App() {
         onPractice={() => setScreen({ name: 'play' })}
         pick={initData.pick ? { title: initData.pick.title, author: initData.pick.author } : null}
         username={initData.username}
+        streak={puzzle.kind === 'daily' && puzzle.live && initData.stats ? { current: initData.stats.streak, best: initData.stats.maxStreak } : null}
+        join={initData.username && !initData.joined && initData.subreddit ? { subreddit: initData.subreddit, onJoin: handleJoin } : null}
       />
     );
   }

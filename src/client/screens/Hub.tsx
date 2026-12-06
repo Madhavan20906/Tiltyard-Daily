@@ -128,7 +128,7 @@ export function Hub({ onPlay, onBuild, marbles, stats }: HubProps) {
         <div style={{ padding: '0 16px 14px' }}>
           <button onClick={onBuild} className="btn btn-ghost" style={{ width: '100%', fontSize: 14, gap: 6 }}>
             Build a board
-            <Icon name="share" size={14} />
+            <Icon name="build" size={14} />
           </button>
         </div>
 

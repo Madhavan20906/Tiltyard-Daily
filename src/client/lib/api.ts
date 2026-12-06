@@ -33,6 +33,10 @@ export async function getHint(key: string, moves: string): Promise<HintResponse 
   return post('/api/hint', { key, moves });
 }
 
+export async function joinSubreddit(): Promise<{ status: 'ok' } | ErrorResponse> {
+  return post('/api/subscribe');
+}
+
 export async function getLeaderboard(key: string): Promise<LeaderboardResponse> {
   return get(`/api/leaderboard?key=${encodeURIComponent(key)}`);
 }

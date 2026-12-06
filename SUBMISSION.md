@@ -25,6 +25,7 @@ A new board posts every day at 00:00 UTC, generated fresh by a custom determinis
 - **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair, and resets when a streak breaks so it is never stale. Mods can disable via settings.
 - **Pinned daily results**: When a day ends, the app pins a results comment on its post: solvers, % hit par without hints, most common score, top 3 with times and 💡 marks, and a link to today's board.
 - **Post flair**: Each daily is flaired with its difficulty (Gentle → Gauntlet); community boards and the hub get their own flair.
+- **Join prompt**: The result card shows your streak and a one-tap Join (`reddit.subscribeToCurrentSubreddit`) so tomorrow's board lands in your feed.
 - **Snoovatars**: On the leaderboard, the live solve ticker, "First to sink", and community board authors.
 - **Archive**: Every past daily remains its own post, playable forever.
 
@@ -47,7 +48,7 @@ The board looks like a crafted wooden object — walnut frame, maple playfield w
 - App listing: https://developers.reddit.com/apps/tiltyarddaily
 - Demo subreddit: https://www.reddit.com/r/tiltyarddaily_dev
 - Demo post: https://www.reddit.com/r/tiltyarddaily_dev/comments/1ycnz2t/
-- GitHub: https://github.com/Madhavan20906/tiltyarddaily Daily
+- GitHub: https://github.com/Madhavan20906/Tiltyard-Daily
 - Demo video: [YouTube link, <60 seconds]
 
 **New project:** Created during the submission period (November–December 2026).

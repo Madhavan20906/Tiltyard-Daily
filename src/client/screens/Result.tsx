@@ -23,14 +23,17 @@ type ResultProps = {
   onPractice: () => void;
   pick?: { title: string; author: string } | null;
   username?: string | null;
+  streak?: { current: number; best: number } | null; // live daily only
+  join?: { subreddit: string; onJoin: () => Promise<boolean> } | null;
 };
 
 const VERDICT: Record<1 | 2 | 3, string> = { 3: 'At par or better', 2: 'Close to par', 1: 'Solved' };
 
-export function Result({ result, community, histogram, puzzle, msUntilNext, onShare, onLeaderboard, onPick, onBuild, onPractice, pick, username }: ResultProps) {
+export function Result({ result, community, histogram, puzzle, msUntilNext, onShare, onLeaderboard, onPick, onBuild, onPractice, pick, username, streak, join }: ResultProps) {
   const [shared, setShared] = useState(result.shared);
   const [sharing, setSharing] = useState(false);
   const [countdown, setCountdown] = useState(msUntilNext);
+  const [joining, setJoining] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setCountdown(c => Math.max(0, c - 1000)), 1000);
@@ -91,6 +94,12 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
               ) : null}
             </dl>
 
+            {streak && streak.current > 0 && (
+              <div className="fade-up-3" style={{ textAlign: 'center', marginTop: 10, fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)' }}>
+                🔥 {streak.current}-day streak{streak.best > streak.current ? ` · best ${streak.best}` : ''}
+              </div>
+            )}
+
             <div className="fade-up-3" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 12 }}>
               {marbleColors.map(c => <Marble key={c} colour={c} size={18} />)}
               {isClean && <span className="ticket-stamp">Clean solve</span>}
@@ -129,6 +138,23 @@ export function Result({ result, community, histogram, puzzle, msUntilNext, onSh
 
           {!username && (
             <p className="login-note">Log in to Reddit to keep your streak and appear on the leaderboard.</p>
+          )}
+
+          {join && puzzle.kind === 'daily' && (
+            <div className="panel pick-card" style={{ cursor: 'default' }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom: 3 }}>A new board every day</div>
+                <div style={{ fontSize: 14, color: 'var(--muted-text)' }}>Join r/{join.subreddit} so tomorrow's board shows up in your feed.</div>
+              </div>
+              <button
+                className="btn btn-brass"
+                style={{ minHeight: 40, padding: '0 16px', flexShrink: 0 }}
+                disabled={joining}
+                onClick={async () => { setJoining(true); await join.onJoin(); setJoining(false); }}
+              >
+                {joining ? 'Joining…' : 'Join'}
+              </button>
+            </div>
           )}
 
           {pick && onPick && (

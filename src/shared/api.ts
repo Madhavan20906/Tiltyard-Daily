@@ -70,6 +70,8 @@ export type InitResponse = {
   histogram?: Record<string, number>;
   pick?: PickInfo;
   hintsUsed?: number; // hints this player has taken on this board, as the server recorded them
+  subreddit: string;
+  joined: boolean; // joined the subreddit through the game's Join button
   seenTutorial: boolean;
 };
 
@@ -91,6 +93,8 @@ export type CompleteResponse = {
   stars: 1 | 2 | 3;
   newBest: boolean;
   rank: number;
+  streak?: number; // set when this solve counted toward the live-day streak
+  maxStreak?: number;
   community: CommunityStats;
   histogram: Record<string, number>;
 };

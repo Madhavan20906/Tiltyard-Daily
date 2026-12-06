@@ -202,6 +202,11 @@ function Splash() {
   return (
     <div style={CARD}>
       <Wordmark {...(puzzle.day !== undefined ? { day: puzzle.day } : {})} {...(puzzle.subtitle !== undefined ? { subtitle: puzzle.subtitle } : {})} />
+      {!result && (
+        <p style={{ margin: '-4px 0 0', textAlign: 'center', fontSize: 13, color: 'var(--cream-text)', opacity: 0.85 }}>
+          Tilt the board, every marble rolls. Sink each one in its matching hole.
+        </p>
+      )}
 
       <div style={hero}>
         <BoardThumb code={puzzle.code} size={thumb} day={puzzle.day} />

@@ -377,8 +377,8 @@ function PaletteGroup({ label, children }: { label: string; children: React.Reac
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <span style={{
-        fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase',
-        color: 'var(--muted-text)', padding: '6px 4px 2px', opacity: 0.7,
+        fontSize: 10, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase',
+        color: 'var(--muted-text)', padding: '6px 2px 2px',
       }}>
         {label}
       </span>
@@ -407,7 +407,7 @@ function PaletteTool({ active, onSelect, label, children }: {
     >
       {children}
       <span style={{
-        fontSize: 9, fontWeight: 600, lineHeight: 1,
+        fontSize: 10, fontWeight: 600, lineHeight: 1,
         color: active ? 'var(--brass-300)' : 'var(--muted-text)',
       }}>
         {label}

@@ -125,6 +125,7 @@ router.get('/init', async (c) => {
     let result: ResultData | undefined;
     let hintsUsed = 0;
     let seenTutorial = false;
+    let joined = false;
 
     if (username) {
       const userRaw = await redis.hGetAll(K.user(username));
@@ -132,6 +133,7 @@ router.get('/init', async (c) => {
         const parsed = parseUserStats(userRaw);
         stats = { ...parsed, streak: liveStreak(parsed, today) }; // a missed day shows 0, not the old count
         seenTutorial = userRaw['tutorial'] === '1';
+        joined = userRaw['joined'] === '1';
         try { await resetBrokenStreakFlair(username, userRaw, today); } catch (err) { console.error('[tiltyarddaily] flair reset error', err); }
       }
       if (puzzle) {
@@ -190,6 +192,8 @@ router.get('/init', async (c) => {
       ...(histogram !== undefined ? { histogram } : {}),
       ...(pick !== undefined ? { pick } : {}),
       ...(hintsUsed > 0 ? { hintsUsed } : {}),
+      subreddit: context.subredditName ?? '',
+      joined,
       seenTutorial,
     });
   } catch (err) {
@@ -293,11 +297,13 @@ router.post('/complete', async (c) => {
     await redis.hIncrBy(K.user(username), 'solved', 1);
     if (stars === 3) await redis.hIncrBy(K.user(username), 'threeStars', 1);
 
+    let streakOut: { streak: number; maxStreak: number } | undefined;
     if (isDaily && isLive && dayN !== undefined && dayN > userStats.lastDay) {
       let newStreak: number;
       if (userStats.lastDay === dayN - 1) newStreak = userStats.streak + 1;
       else newStreak = 1;
       const newMax = Math.max(userStats.maxStreak, newStreak);
+      streakOut = { streak: newStreak, maxStreak: newMax };
       await redis.hSet(K.user(username), {
         streak: String(newStreak),
         maxStreak: String(newMax),
@@ -329,7 +335,7 @@ router.post('/complete', async (c) => {
 
     return c.json<CompleteResponse>({
       status: 'ok', tilts, timeMs: clampedTime, hints: clampedHints, stars, newBest: true,
-      rank, community, histogram: parseHistogram(histRaw ?? {}),
+      rank, ...(streakOut ?? {}), community, histogram: parseHistogram(histRaw ?? {}),
     });
   } catch (err) {
     console.error('[tiltyarddaily] /complete error', err);
@@ -603,6 +609,20 @@ router.post('/board/like', async (c) => {
   } catch (err) {
     console.error('[tiltyarddaily] /board/like error', err);
     return c.json<ErrorResponse>({ status: 'error', message: 'Failed to like' }, 500);
+  }
+});
+
+// --- POST /api/subscribe --- joins the subreddit as the player, from the result card's Join button.
+router.post('/subscribe', async (c) => {
+  try {
+    const { username } = context;
+    if (!username) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to join' }, 401);
+    await reddit.subscribeToCurrentSubreddit();
+    await redis.hSet(K.user(username), { joined: '1' });
+    return c.json({ status: 'ok' });
+  } catch (err) {
+    console.error('[tiltyarddaily] /subscribe error', err);
+    return c.json<ErrorResponse>({ status: 'error', message: "Couldn't join from here. Use Join at the top of the subreddit." }, 500);
   }
 });
 

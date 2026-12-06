@@ -7,6 +7,7 @@ const PATHS = {
   soundOff: 'M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6',
   menu: 'M5 12h.01M12 12h.01M19 12h.01',
   share: 'M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6',
+  build: 'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM12 8v8M8 12h8',
 } as const;
 
 export type IconName = keyof typeof PATHS;

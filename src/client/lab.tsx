@@ -107,6 +107,8 @@ function App() {
       onPractice={() => {}}
       pick={{ title: 'The Long Hallway', author: 'tiltsmith' }}
       username="demo_player"
+      streak={{ current: 6, best: 11 }}
+      join={{ subreddit: 'tiltyarddaily_dev', onJoin: async () => true }}
     />
   );
 }
