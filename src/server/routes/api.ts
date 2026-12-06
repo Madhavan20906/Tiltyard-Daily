@@ -203,6 +203,7 @@ router.get('/init', async (c) => {
       }
     }
 
+    console.log(`[tiltyarddaily] event: open ${kind}${puzzle ? ` ${puzzle.key}` : ''} by ${username ?? 'logged-out'}${result ? ' (already solved)' : ''}${seenTutorial ? '' : ' (tutorial pending)'}`);
     return c.json<InitResponse>({
       status: 'ok',
       postKind: kind,
@@ -353,6 +354,7 @@ router.post('/complete', async (c) => {
 
     const rank = ((await redis.zRank(K.lb(key), username)) ?? 0) + 1;
     const histRaw = await redis.hGetAll(K.hist(key));
+    console.log(`[tiltyarddaily] event: solve ${key} by ${username}: ${tilts} tilts (par ${par!}), ${stars} stars, hints ${clampedHints}, time ${clampedTime === null ? 'unverified' : `${Math.round(clampedTime / 1000)}s`}, rank ${rank}, streak ${streakOut ? streakOut.streak : 'unchanged'}, live push sent`);
 
     return c.json<CompleteResponse>({
       status: 'ok', tilts, timeMs: clampedTime, hints: clampedHints, stars, newBest: true,
@@ -398,6 +400,7 @@ router.post('/hint', async (c) => {
     const dir = at.fell || at.won ? null : hintFrom(puzzle, at.state);
     let hints = parseInt((await redis.hGet(K.hints(key), username)) ?? '0', 10);
     if (dir) hints = await redis.hIncrBy(K.hints(key), username, 1); // a dead end gives no advice, so it costs nothing
+    console.log(`[tiltyarddaily] event: hint ${key} for ${username}: ${dir ?? 'dead end, not counted'}, total ${hints}`);
     return c.json<HintResponse>({ status: 'ok', dir, hints });
   } catch (err) {
     console.error('[tiltyarddaily] /hint error', err);
@@ -503,8 +506,10 @@ router.post('/share', async (c) => {
     try {
       try {
         await reddit.submitComment({ id: commentOn, text, runAs: 'USER' });
+        console.log(`[tiltyarddaily] event: share ${key} by ${username}: comment posted as the player`);
       } catch {
         await reddit.submitComment({ id: commentOn, text: `u/${username} solved it:\n${text}`, runAs: 'APP' });
+        console.log(`[tiltyarddaily] event: share ${key} by ${username}: comment posted as the app (player posting not allowed yet)`);
       }
     } catch (err) {
       await redis.hDel(K.shareLock(key), [username]); // let the player retry
@@ -589,6 +594,7 @@ router.post('/board/publish', async (c) => {
       code, title: trimTitle, solution, authorTilts, author: username, par,
     });
 
+    console.log(`[tiltyarddaily] event: publish board ${boardId} "${trimTitle}" by ${username}: par ${par}, post ${postId}`);
     let message: string | undefined;
     if (solverPar !== undefined && solverPar < authorTilts) {
       message = `Published · par ${solverPar} (the solver found a faster line than yours!)`;
@@ -623,6 +629,7 @@ router.post('/board/like', async (c) => {
     }
 
     const result = await likeBoard(id, username);
+    console.log(`[tiltyarddaily] event: ${result.liked ? 'like' : 'unlike'} board ${id} by ${username}: ${result.likes} likes`);
     return c.json({ status: 'ok', ...result });
   } catch (err) {
     console.error('[tiltyarddaily] /board/like error', err);
@@ -637,6 +644,7 @@ router.post('/subscribe', async (c) => {
     if (!username) return c.json<ErrorResponse>({ status: 'error', message: 'Log in to join' }, 401);
     await reddit.subscribeToCurrentSubreddit();
     await redis.hSet(K.user(username), { joined: '1' });
+    console.log(`[tiltyarddaily] event: join by ${username}: subscribed`);
     return c.json({ status: 'ok' });
   } catch (err) {
     console.error('[tiltyarddaily] /subscribe error', err);
@@ -661,6 +669,7 @@ router.post('/tutorial-done', async (c) => {
     if (context.username) {
       await redis.hSet(K.user(context.username), { tutorial: '1' });
     }
+    console.log(`[tiltyarddaily] event: tutorial finished by ${context.username ?? 'logged-out'}`);
     return c.json({ status: 'ok' });
   } catch (err) {
     console.error('[tiltyarddaily] /tutorial-done error', err);

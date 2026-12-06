@@ -15,6 +15,7 @@ export async function setStreakFlair(
       backgroundColor: '#173528',
       textColor: 'light',
     });
+    console.log(`[tiltyarddaily] event: user flair for ${username} = "${text}"`);
   } catch (err) {
     console.error('[tiltyarddaily] flair error', err);
   }
