@@ -13,6 +13,7 @@ it('recap lists medals in rank order, marks hints and unverified time, and links
     histogram: { '10': 1, '12': 1, '9': 1 }, nextPostId: 't3_abc',
   });
   assert.match(text, /Tiltyard Daily #6 — final results/);
+  assert.ok(!/[^\n]\n[^\n]/.test(text), 'every line is its own paragraph on Reddit');
   assert.match(text, /3 players solved it · 33% hit par 10 without hints/);
   assert.match(text, /Most common score: 9 tilts/); // ties go to the lower score
   assert.ok(text.indexOf('🥇 u/a') < text.indexOf('🥈 u/b') && text.indexOf('🥈 u/b') < text.indexOf('🥉 u/c'));

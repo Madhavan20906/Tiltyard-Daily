@@ -30,6 +30,6 @@ export function recapText(args: {
     lines.push('', '_Ranked by solves without hints first, then fewest tilts, then fastest server-timed solve._');
   }
   if (nextPostId) lines.push('', `Today's board is up: https://www.reddit.com/comments/${nextPostId.replace(/^t3_/, '')}/`);
-  return lines.join('\n');
+  return lines.filter(Boolean).join('\n\n'); // Reddit merges single newlines into one paragraph
 }
 
