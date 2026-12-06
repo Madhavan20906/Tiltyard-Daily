@@ -25,9 +25,9 @@
 ## 35–45s — Result card + share
 - Result card: your real stars, tilts vs par, histogram bar
 - Your real rank and par percentage (never stage fake numbers)
-- Tap **Share to comments** → comment posts instantly
-- Show your real comment in the thread
-- Caption: "Spoiler-free share."
+- Tap **Comment my score as u/…** → posts from your own account
+- Show it as a reply under the pinned Scorecards comment, with your 🔥 streak flair and snoovatar
+- Caption: "Spoiler-free, posted as you."
 
 ## 45–55s — Workshop
 - Tap "Build a board" from result card

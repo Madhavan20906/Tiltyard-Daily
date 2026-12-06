@@ -43,9 +43,9 @@ Tiltyard Daily #1 = Monday, 30 November 2026. Judges reviewing during Dec 9–16
 - **Marble Jar**: Every solve today drops a marble into a shared jar shown live on the post in the feed, filling as the community solves.
 - **Live solve ticker**: The feed card announces solves as they happen ("u/name just sank it in 7 tilts") alongside today's solver count and par rate, without opening the game.
 - **Leaderboard & Histogram**: See how you rank against all solvers, with a tilt-count histogram and "you're among the X% who hit par."
-- **Spoiler-free share**: One tap posts a comment with stars, tilts, streak, and marble emojis — never the solution.
+- **Spoiler-free score comments**: "Comment my score as u/you" posts stars, tilts, streak and marble emojis (never the solution) from your own account, as a reply under the app's pinned Scorecards comment.
 - **Streak flair**: Your Tiltyard Daily streak appears as subreddit flair (mods can disable). If a streak breaks, the flair resets the next time you open a post, so it never shows a stale count.
-- **Pinned daily results**: Once a day is over, the app pins a results comment on that day's post: solver count, % hit par without hints, the most common score, and the top 3 with 💡 marks and times, plus a link to today's board.
+- **Pinned daily results**: Once a day is over, the pinned Scorecards comment turns into a results comment on that day's post: solver count, % hit par without hints, the most common score, and the top 3 with 💡 marks and times, plus a link to today's board.
 - **Post flair**: Every daily post carries its difficulty (Gentle → Gauntlet, coloured light to dark through the week); community boards are flaired "Community board" and the hub "The Yard".
 - **Join prompt**: The result card shows your streak and offers a one-tap Join for the subreddit, so tomorrow's board lands in your feed.
 - **Snoovatars**: Shown on the leaderboard, beside the live "just sank it" ticker, "First to sink", and community board authors.
