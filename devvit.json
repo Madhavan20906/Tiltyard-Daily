@@ -36,6 +36,13 @@
   "menu": {
     "items": [
       {
+        "label": "Tiltyard Daily: health check",
+        "description": "Re-apply post flair, pin yesterday's results, and report what Reddit shows",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/health"
+      },
+      {
         "label": "Tiltyard Daily: post today's board",
         "description": "Create today's daily board now (safe to repeat)",
         "location": "subreddit",

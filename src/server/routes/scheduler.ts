@@ -9,7 +9,8 @@ router.post('/daily-rollover', async (c) => {
   try {
     const n = dayNumberFor(Date.now());
     const today = await ensureDaily(n);
-    await postDailyRecap(n - 1, today?.postId); // pins yesterday's final results once yesterday is over
+    const recap = await postDailyRecap(n - 1, today?.postId); // pins yesterday's final results once yesterday is over
+    console.log(`[tiltyarddaily] scheduler ran: day #${n + 1} post ${today?.postId ?? 'missing'}, recap of #${n}: ${recap}`);
     return c.json({ status: 'ok', day: n });
   } catch (err) {
     console.error('[tiltyarddaily] daily-rollover error', err);

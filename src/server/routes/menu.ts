@@ -3,6 +3,7 @@ import { context, redis, reddit } from '@devvit/web/server';
 import { dayNumberFor } from '../../shared/daily.ts';
 import { ensureDaily } from '../core/days.ts';
 import { recountParHitters } from '../core/boards.ts';
+import { healthCheck } from '../core/native.ts';
 import { K } from '../core/store.ts';
 import { setPostFlairText } from '../core/native.ts';
 
@@ -86,6 +87,16 @@ router.post('/unfeature', async (c) => {
   } catch (err) {
     console.error('[tiltyarddaily] menu/unfeature error', err);
     return c.json({ showToast: 'Error removing board' });
+  }
+});
+
+router.post('/health', async (c) => {
+  try {
+    const lines = await healthCheck(dayNumberFor(Date.now()), context.username ?? undefined);
+    return c.json({ showToast: lines.join(' · ') });
+  } catch (err) {
+    console.error('[tiltyarddaily] menu/health error', err);
+    return c.json({ showToast: `Health check failed: ${String(err).slice(0, 80)}` });
   }
 });
 

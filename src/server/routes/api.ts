@@ -32,6 +32,7 @@ async function ensureAvatar(username: string, fromContext: string | undefined): 
   try { url = await reddit.getSnoovatarUrl(username); } catch { url = undefined; }
   await redis.set(K.avatar(username), url ?? 'none');
   await redis.expire(K.avatar(username), url ? 30 * 86400 : 86400);
+  console.log(`[tiltyarddaily] snoovatar for ${username}: ${url ? 'found' : 'none'}`);
   return url;
 }
 
