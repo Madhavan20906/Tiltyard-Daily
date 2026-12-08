@@ -462,7 +462,7 @@ devvit.json  post entrypoints, permissions, menu, triggers, scheduler, settings
 
 ## 17. Credits and license
 
-- **Code:** © 2026 Madhavan20906, released under the [MIT License](LICENSE).
+- **Code:** © 2026 Madhavan P (Madhavan20906), released under the [MIT License](LICENSE).
 - **Fonts:**
   - Fraunces ([SIL Open Font License](https://github.com/undercasetype/Fraunces/blob/main/OFL.txt)) via `@fontsource-variable/fraunces`.
   - Instrument Sans (SIL Open Font License) via `@fontsource/instrument-sans`.
